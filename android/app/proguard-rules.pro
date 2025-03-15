@@ -1,5 +1,0 @@
--dontwarn com.fasterxml.jackson.databind.deser.std.StdDeserializer
--dontwarn com.fasterxml.jackson.databind.ser.std.StdSerializer
--dontwarn com.spotify.base.annotations.NotNull
--dontwarn javax.annotation.Nonnull
--dontwarn javax.annotation.Nullable
