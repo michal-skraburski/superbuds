@@ -1,6 +1,8 @@
 import 'package:superbuds_client/superbuds_client.dart';
 import 'package:flutter/material.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
+import './spotify_page.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 // Sets up a singleton client object that can be used to talk to the server from
 // anywhere in our app. The client is generated from your server code.
@@ -10,7 +12,9 @@ import 'package:serverpod_flutter/serverpod_flutter.dart';
 var client = Client('http://$localhost:8080/')
   ..connectivityMonitor = FlutterConnectivityMonitor();
 
-void main() {
+void main() async {
+
+  await dotenv.load(fileName: '.env');
   runApp(const MyApp());
 }
 
@@ -68,6 +72,7 @@ class MyHomePageState extends State<MyHomePage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
+
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -93,6 +98,15 @@ class MyHomePageState extends State<MyHomePage> {
               resultMessage: _resultMessage,
               errorMessage: _errorMessage,
             ),
+          ElevatedButton(
+            child: const Text("Open route"),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SpotifyWidgetHome() )
+                );
+            }
+          )
           ],
         ),
       ),
