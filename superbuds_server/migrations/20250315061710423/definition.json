@@ -5,7 +5,7 @@
       "name": "serverpod_cloud_storage",
       "dartName": "CloudStorageEntry",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -100,7 +100,7 @@
       "name": "serverpod_cloud_storage_direct_upload",
       "dartName": "CloudStorageDirectUploadEntry",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -171,7 +171,7 @@
       "name": "serverpod_future_call",
       "dartName": "FutureCallEntry",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -268,7 +268,7 @@
       "name": "serverpod_health_connection_info",
       "dartName": "ServerHealthConnectionInfo",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -355,7 +355,7 @@
       "name": "serverpod_health_metric",
       "dartName": "ServerHealthMetric",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -446,7 +446,7 @@
       "name": "serverpod_log",
       "dartName": "LogEntry",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -519,14 +519,10 @@
       "foreignKeys": [
         {
           "constraintName": "serverpod_log_fk_0",
-          "columns": [
-            "sessionLogId"
-          ],
+          "columns": ["sessionLogId"],
           "referenceTable": "serverpod_session_log",
-          "referenceTableSchema": "public",
-          "referenceColumns": [
-            "id"
-          ],
+          "referenceTableschema": "jjb22189",
+          "referenceColumns": ["id"],
           "onUpdate": 3,
           "onDelete": 4
         }
@@ -563,7 +559,7 @@
       "name": "serverpod_message_log",
       "dartName": "MessageLogEntry",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -636,14 +632,10 @@
       "foreignKeys": [
         {
           "constraintName": "serverpod_message_log_fk_0",
-          "columns": [
-            "sessionLogId"
-          ],
+          "columns": ["sessionLogId"],
           "referenceTable": "serverpod_session_log",
-          "referenceTableSchema": "public",
-          "referenceColumns": [
-            "id"
-          ],
+          "referenceTableschema": "jjb22189",
+          "referenceColumns": ["id"],
           "onUpdate": 3,
           "onDelete": 4
         }
@@ -668,7 +660,7 @@
       "name": "serverpod_method",
       "dartName": "MethodInfo",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -727,7 +719,7 @@
       "name": "serverpod_migrations",
       "dartName": "DatabaseMigrationVersion",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -788,7 +780,7 @@
       "name": "serverpod_query_log",
       "dartName": "QueryLogEntry",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -861,14 +853,10 @@
       "foreignKeys": [
         {
           "constraintName": "serverpod_query_log_fk_0",
-          "columns": [
-            "sessionLogId"
-          ],
+          "columns": ["sessionLogId"],
           "referenceTable": "serverpod_session_log",
-          "referenceTableSchema": "public",
-          "referenceColumns": [
-            "id"
-          ],
+          "referenceTableSchema": "jjb22189",
+          "referenceColumns": ["id"],
           "onUpdate": 3,
           "onDelete": 4
         }
@@ -905,7 +893,7 @@
       "name": "serverpod_readwrite_test",
       "dartName": "ReadWriteTestEntry",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -942,7 +930,7 @@
       "name": "serverpod_runtime_settings",
       "dartName": "RuntimeSettings",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -997,7 +985,7 @@
       "name": "serverpod_session_log",
       "dartName": "SessionLogEntry",
       "module": "serverpod",
-      "schema": "public",
+      "schema": "jjb22189",
       "columns": [
         {
           "name": "id",
@@ -1151,3 +1139,4 @@
   ],
   "migrationApiVersion": 1
 }
+
