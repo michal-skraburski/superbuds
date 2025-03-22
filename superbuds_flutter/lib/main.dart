@@ -1,19 +1,15 @@
+import 'package:logger/logger.dart';
 import 'package:superbuds_client/superbuds_client.dart';
 import 'package:flutter/material.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
 import './spotify_page.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-// Sets up a singleton client object that can be used to talk to the server from
-// anywhere in our app. The client is generated from your server code.
-// The client is set up to connect to a Serverpod running on a local server on
-// the default port. You will need to modify this to connect to staging or
-// production servers.
-var client = Client('http://$localhost:8080/')
-  ..connectivityMonitor = FlutterConnectivityMonitor();
+Client client =
+    Client(dotenv.maybeGet('SERVERPOD_URL') ?? 'http://localhost:8080/')
+      ..connectivityMonitor = FlutterConnectivityMonitor();
 
 void main() async {
-
   await dotenv.load(fileName: '.env');
   runApp(const MyApp());
 }
@@ -48,6 +44,17 @@ class MyHomePageState extends State<MyHomePage> {
   String? _resultMessage;
   String? _errorMessage;
 
+  final Logger _logger = Logger(
+    //filter: CustomLogFilter(), // custom logfilter can be used to have logs in release mode
+    printer: PrettyPrinter(
+      methodCount: 2, // number of method calls to be displayed
+      errorMethodCount: 8, // number of method calls if stacktrace is provided
+      lineLength: 120, // width of the output
+      colors: true, // Colorful log messages
+      printEmojis: true, // Print an emoji for each log message
+    ),
+  );
+
   final _textEditingController = TextEditingController();
 
   // Calls the `hello` method of the `example` endpoint. Will set either the
@@ -61,6 +68,7 @@ class MyHomePageState extends State<MyHomePage> {
         _resultMessage = result;
       });
     } catch (e) {
+      _logger.e(e);
       setState(() {
         _errorMessage = '$e';
       });
@@ -72,7 +80,6 @@ class MyHomePageState extends State<MyHomePage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
-
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -98,15 +105,14 @@ class MyHomePageState extends State<MyHomePage> {
               resultMessage: _resultMessage,
               errorMessage: _errorMessage,
             ),
-          ElevatedButton(
-            child: const Text("Open route"),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SpotifyWidgetHome() )
-                );
-            }
-          )
+            ElevatedButton(
+                child: const Text("Open route"),
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const SpotifyWidgetHome()));
+                })
           ],
         ),
       ),

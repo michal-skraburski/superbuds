@@ -26,6 +26,7 @@ class SpotifyWidgetHome extends StatefulWidget {
 class HomeState extends State<SpotifyWidgetHome> {
   bool _loading = false;
   bool _connected = false;
+
   final Logger _logger = Logger(
     //filter: CustomLogFilter(), // custom logfilter can be used to have logs in release mode
     printer: PrettyPrinter(
