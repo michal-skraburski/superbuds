@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
 import './spotify_page.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import './carousel.dart';
+
 
 Client client =
     Client(dotenv.maybeGet('SERVERPOD_URL') ?? 'http://localhost:8080/')
@@ -112,7 +114,16 @@ class MyHomePageState extends State<MyHomePage> {
                       context,
                       MaterialPageRoute(
                           builder: (context) => const SpotifyWidgetHome()));
-                })
+                }),
+            ElevatedButton(
+              child: const Text("View Recently Played Songs"),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const CarouselPage()),
+                );
+              },
+            ),
           ],
         ),
       ),
