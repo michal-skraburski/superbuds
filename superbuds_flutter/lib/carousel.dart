@@ -1,26 +1,122 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
+import 'package:spotify_sdk/models/player_state.dart';
+import 'package:spotify_sdk/models/image_uri.dart';
 
-class CarouselPage extends StatelessWidget {
-  const CarouselPage({super.key});
+class CarouselPage extends StatefulWidget {
+  final bool isConnected;
+  final Stream<PlayerState> playerStateStream;
+
+  const CarouselPage({
+    super.key,
+    required this.isConnected,
+    required this.playerStateStream,
+  });
+
+  @override
+  State<CarouselPage> createState() => _CarouselPageState();
+}
+
+class _CarouselPageState extends State<CarouselPage> {
+  List<Map<String, dynamic>> recentlyListenedSongs = [];
+  PlayerState? currentPlayerState;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isConnected) {
+      _subscribeToPlayerState();
+    }
+  }
+
+  void _subscribeToPlayerState() {
+    widget.playerStateStream.listen((playerState) {
+      if (playerState.track != null) {
+        setState(() {
+          currentPlayerState = playerState;
+          final currentTrack = {
+            'title': playerState.track!.name,
+            'artist': playerState.track!.artist.name,
+            'imageUri': playerState.track!.imageUri,
+          };
+
+          final existingIndex = recentlyListenedSongs.indexWhere((track) =>
+          track['title'] == currentTrack['title'] &&
+              track['artist'] == currentTrack['artist']);
+
+          if (existingIndex == -1) {
+            recentlyListenedSongs.insert(0, currentTrack);
+            if (recentlyListenedSongs.length > 10) {
+              recentlyListenedSongs.removeLast();
+            }
+          }
+        });
+      }
+    });
+  }
+
+  Widget _buildAlbumArt(ImageUri? imageUri) {
+
+    if (imageUri == null) {
+      return _buildPlaceholderArt();
+    }
+
+    return FutureBuilder<Uint8List?>(
+      future: SpotifySdk.getImage(
+        imageUri: imageUri,
+        dimension: ImageDimension.large,
+      ),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return _buildPlaceholderArt(showLoading: true);
+        }
+        if (snapshot.hasError || !snapshot.hasData) {
+          return _buildPlaceholderArt(showError: true);
+        }
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.memory(
+            snapshot.data!,
+            width: 150,
+            height: 150,
+            fit: BoxFit.cover,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPlaceholderArt({bool showLoading = false, bool showError = false}) {
+    return Container(
+      width: 80,
+      height: 80,
+      decoration: BoxDecoration(
+        color: Colors.grey[800],
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Center(
+        child: showLoading
+            ? const CircularProgressIndicator()
+            : Icon(
+          showError ? Icons.broken_image : Icons.music_note,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Dummy data for recently listened songs (replace with Spotify SDK when available)
-    final List<String> recentlyListenedSongs = [
-      'Song 1 - Artist A',
-      'Song 2 - Artist B',
-      'Song 3 - Artist C',
-      'Song 4 - Artist D',
-      'Song 5 - Artist E',
-    ];
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Recently Listened Songs'),
       ),
       body: Center(
-        child: CarouselSlider(
+        child: widget.isConnected
+            ? recentlyListenedSongs.isNotEmpty
+            ? CarouselSlider(
           options: CarouselOptions(
             height: MediaQuery.of(context).size.height * 0.6,
             autoPlay: true,
@@ -47,18 +143,46 @@ class CarouselPage extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Center(
-                child: Text(
-                  song,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    color: Colors.white,
+              child: Row(
+                children: [
+                  _buildAlbumArt(song['imageUri'] as ImageUri?),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          song['title'],
+                          style: const TextStyle(
+                            fontSize: 20,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          song['artist'],
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.white70,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
-                  textAlign: TextAlign.center,
-                ),
+                ],
               ),
             );
           }).toList(),
+        )
+            : const Center(child: CircularProgressIndicator())
+            : const Center(
+          child: Text('Please connect to Spotify to see your recently played songs'),
         ),
       ),
     );

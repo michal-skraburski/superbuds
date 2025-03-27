@@ -11,6 +11,7 @@ import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/spotify_sdk.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+import 'carousel.dart';
 import 'widgets/sized_icon_button.dart';
 
 /// A [StatefulWidget] which uses:
@@ -396,6 +397,26 @@ class HomeState extends State<SpotifyWidgetHome> {
                   ],
                 ),
               ],
+            ),
+            ElevatedButton(
+              child: const Text("View Recently Played Songs"),
+              onPressed: () {
+                if (_connected) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CarouselPage(
+                        isConnected: _connected,
+                        playerStateStream: SpotifySdk.subscribePlayerState(),
+                      ),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Please connect to Spotify first')),
+                  );
+                }
+              },
             ),
             _connected
                 ? Padding(

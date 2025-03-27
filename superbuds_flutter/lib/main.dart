@@ -115,15 +115,6 @@ class MyHomePageState extends State<MyHomePage> {
                       MaterialPageRoute(
                           builder: (context) => const SpotifyWidgetHome()));
                 }),
-            ElevatedButton(
-              child: const Text("View Recently Played Songs"),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const CarouselPage()),
-                );
-              },
-            ),
           ],
         ),
       ),
