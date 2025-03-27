@@ -22,27 +22,36 @@ class CarouselPage extends StatelessWidget {
       body: Center(
         child: CarouselSlider(
           options: CarouselOptions(
-            height: 200,
+            height: MediaQuery.of(context).size.height * 0.6,
             autoPlay: true,
             autoPlayInterval: const Duration(seconds: 3),
             enlargeCenterPage: true,
             enableInfiniteScroll: true,
-            viewportFraction: 0.8,
+            scrollDirection: Axis.vertical,
+            viewportFraction: 0.33,
           ),
           items: recentlyListenedSongs.map((song) {
             return Container(
-              width: MediaQuery.of(context).size.width * 0.8,
-              margin: const EdgeInsets.symmetric(horizontal: 8.0),
+              width: MediaQuery.of(context).size.width * 0.9,
+              margin: const EdgeInsets.symmetric(vertical: 8.0),
               padding: const EdgeInsets.all(16.0),
               decoration: BoxDecoration(
                 color: Colors.blueAccent,
                 borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.7),
+                    blurRadius: 10,
+                    spreadRadius: 2,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Center(
                 child: Text(
                   song,
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 30,
                     color: Colors.white,
                   ),
                   textAlign: TextAlign.center,
