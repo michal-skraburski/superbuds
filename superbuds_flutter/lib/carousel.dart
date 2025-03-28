@@ -131,11 +131,12 @@ class _CarouselPageState extends State<CarouselPage> {
               margin: const EdgeInsets.symmetric(vertical: 8.0),
               padding: const EdgeInsets.all(16.0),
               decoration: BoxDecoration(
-                color: Colors.blueAccent,
+                // #8A89C0
+                color: const Color(0xFF8A89C0),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.7),
+                    color: Colors.black.withOpacity(0.8),
                     blurRadius: 10,
                     spreadRadius: 2,
                     offset: const Offset(0, 4),
@@ -144,6 +145,16 @@ class _CarouselPageState extends State<CarouselPage> {
               ),
               child: Column(
                 children: [
+                  Text(
+                    "Ryan is Listening to ",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      color: Colors.white60,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   Text(
                     song['title'],
                     style: const TextStyle(
