@@ -79,9 +79,8 @@ class _CarouselPageState extends State<CarouselPage> {
           borderRadius: BorderRadius.circular(8),
           child: Image.memory(
             snapshot.data!,
-            width: 150,
-            height: 150,
-            fit: BoxFit.cover,
+            width: 300,
+            height: 300,
           ),
         );
       },
@@ -118,13 +117,13 @@ class _CarouselPageState extends State<CarouselPage> {
             ? recentlyListenedSongs.isNotEmpty
             ? CarouselSlider(
           options: CarouselOptions(
-            height: MediaQuery.of(context).size.height * 0.6,
+            height: MediaQuery.of(context).size.height * 0.9,
             autoPlay: true,
-            autoPlayInterval: const Duration(seconds: 3),
+            autoPlayInterval: const Duration(seconds: 5),
             enlargeCenterPage: true,
             enableInfiniteScroll: true,
             scrollDirection: Axis.vertical,
-            viewportFraction: 0.33,
+            viewportFraction: 0.66,
           ),
           items: recentlyListenedSongs.map((song) {
             return Container(
@@ -143,33 +142,33 @@ class _CarouselPageState extends State<CarouselPage> {
                   ),
                 ],
               ),
-              child: Row(
+              child: Column(
                 children: [
+                  Text(
+                    song['title'],
+                    style: const TextStyle(
+                      fontSize: 30,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   _buildAlbumArt(song['imageUri'] as ImageUri?),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          song['title'],
-                          style: const TextStyle(
-                            fontSize: 20,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
                         const SizedBox(height: 4),
                         Text(
                           song['artist'],
                           style: const TextStyle(
-                            fontSize: 16,
-                            color: Colors.white70,
+                            fontSize: 30,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
                           ),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
