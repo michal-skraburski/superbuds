@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
 import './spotify_page.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import './carousel.dart';
 
 
 Client client =

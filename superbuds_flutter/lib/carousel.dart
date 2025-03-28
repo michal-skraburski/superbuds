@@ -109,10 +109,13 @@ class _CarouselPageState extends State<CarouselPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF54C6EB),
       appBar: AppBar(
         title: const Text('Recently Listened Songs'),
+        backgroundColor: const Color(0xFF06D6A0)
       ),
       body: Center(
+
         child: widget.isConnected
             ? recentlyListenedSongs.isNotEmpty
             ? CarouselSlider(
@@ -131,7 +134,6 @@ class _CarouselPageState extends State<CarouselPage> {
               margin: const EdgeInsets.symmetric(vertical: 8.0),
               padding: const EdgeInsets.all(16.0),
               decoration: BoxDecoration(
-                // #8A89C0
                 color: const Color(0xFF8A89C0),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
