@@ -79,9 +79,8 @@ class CarouselPageState extends State<CarouselPage> {
           borderRadius: BorderRadius.circular(8),
           child: Image.memory(
             snapshot.data!,
-            width: 150,
-            height: 150,
-            fit: BoxFit.cover,
+            width: 300,
+            height: 300,
           ),
         );
       },
@@ -110,21 +109,24 @@ class CarouselPageState extends State<CarouselPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF54C6EB),
       appBar: AppBar(
         title: const Text('Recently Listened Songs'),
+        backgroundColor: const Color(0xFF06D6A0)
       ),
       body: Center(
+
         child: widget.isConnected
             ? recentlyListenedSongs.isNotEmpty
             ? CarouselSlider(
           options: CarouselOptions(
-            height: MediaQuery.of(context).size.height * 0.6,
+            height: MediaQuery.of(context).size.height * 0.9,
             autoPlay: true,
-            autoPlayInterval: const Duration(seconds: 3),
+            autoPlayInterval: const Duration(seconds: 5),
             enlargeCenterPage: true,
             enableInfiniteScroll: true,
             scrollDirection: Axis.vertical,
-            viewportFraction: 0.33,
+            viewportFraction: 0.66,
           ),
           items: recentlyListenedSongs.map((song) {
             return Container(
@@ -132,44 +134,54 @@ class CarouselPageState extends State<CarouselPage> {
               margin: const EdgeInsets.symmetric(vertical: 8.0),
               padding: const EdgeInsets.all(16.0),
               decoration: BoxDecoration(
-                color: Colors.blueAccent,
+                color: const Color(0xFF8A89C0),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.7),
+                    color: Colors.black.withOpacity(0.8),
                     blurRadius: 10,
                     spreadRadius: 2,
                     offset: const Offset(0, 4),
                   ),
                 ],
               ),
-              child: Row(
+              child: Column(
                 children: [
+                  Text(
+                    "Ryan is Listening to ",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      color: Colors.white60,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    song['title'],
+                    style: const TextStyle(
+                      fontSize: 30,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   buildAlbumArt(song['imageUri'] as ImageUri?),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          song['title'],
-                          style: const TextStyle(
-                            fontSize: 20,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
                         const SizedBox(height: 4),
                         Text(
                           song['artist'],
                           style: const TextStyle(
-                            fontSize: 16,
-                            color: Colors.white70,
+                            fontSize: 30,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
                           ),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
