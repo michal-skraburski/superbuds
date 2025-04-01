@@ -30,9 +30,9 @@ webServer:
 # This is the database setup for your server.
 database:
   host: localhost
-  port: 8090
-  name: superbuds
-  user: postgres
+  port: 5432
+  name: superpods
+  user: superpods
 
 # This is the setup for Redis.
 redis:
