@@ -5,6 +5,8 @@ import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
 
+import 'main.dart';
+
 class CarouselPage extends StatefulWidget {
   final bool isConnected;
   final Stream<PlayerState> playerStateStream;
@@ -69,28 +71,39 @@ class _CarouselPageState extends State<CarouselPage> {
   void _subscribeToPlayerState() {
     widget.playerStateStream.listen((playerState) {
       if (playerState.track != null) {
-        setState(() {
-          currentPlayerState = playerState;
-          final currentTrack = {
-            'title': playerState.track!.name,
-            'artist': playerState.track!.artist.name,
-            'imageUri': playerState.track!.imageUri,
-          };
+        final currentTrack = {
+          'songName': playerState.track!.name,
+          'artist': playerState.track!.artist.name,
+          'imageUri': playerState.track!.imageUri,
+        };
 
-          final existingIndex = recentlyListenedSongs.indexWhere((track) =>
-          track['title'] == currentTrack['title'] &&
-              track['artist'] == currentTrack['artist']);
+        final existingIndex = recentlyListenedSongs.indexWhere((track) =>
+        track['songName'] == currentTrack['songName'] &&
+            track['artist'] == currentTrack['artist']);
 
-          if (existingIndex == -1) {
+        if (existingIndex == -1) {
+          setState(() {
             recentlyListenedSongs.insert(0, currentTrack);
             if (recentlyListenedSongs.length > 10) {
               recentlyListenedSongs.removeLast();
             }
-          }
-        });
+            currentPlayerState = playerState;
+          });
+
+          // Send the current track to the database (outside setState)
+          client.example.addRecentlyListenedEntry(
+            "username",
+            currentTrack['songName'].toString(),
+            currentTrack['artist'].toString(),
+            DateTime.now(),
+          ).catchError((e) {
+            print("Error sending song to database: $e");
+          });
+        }
       }
     });
   }
+
 
   Widget _buildAlbumArt(ImageUri? imageUri) {
 
@@ -195,7 +208,7 @@ class _CarouselPageState extends State<CarouselPage> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    song['title'],
+                    song['songName'],
                     style: const TextStyle(
                       fontSize: 30,
                       color: Colors.white,

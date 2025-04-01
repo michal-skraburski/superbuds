@@ -99,7 +99,6 @@ class EndpointExample extends _i1.EndpointRef {
     String username,
     String songname,
     String artist,
-    String genre,
     DateTime timestamp,
   ) =>
       caller.callServerEndpoint<String>(
@@ -109,7 +108,6 @@ class EndpointExample extends _i1.EndpointRef {
           'username': username,
           'songname': songname,
           'artist': artist,
-          'genre': genre,
           'timestamp': timestamp,
         },
       );

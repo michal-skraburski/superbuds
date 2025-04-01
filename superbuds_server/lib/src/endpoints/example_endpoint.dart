@@ -182,7 +182,6 @@ class ExampleEndpoint extends pod.Endpoint {
       String username,
       String songname,
       String artist,
-      String genre,
       DateTime timestamp)
   async {
     final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
@@ -197,7 +196,6 @@ class ExampleEndpoint extends pod.Endpoint {
       userId: user[0].id!,
       user: user[0],
       artist: artist, // This is broken atm
-      genre: genre,
       timestamp: timestamp,
     );
 

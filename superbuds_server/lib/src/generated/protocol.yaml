@@ -1,0 +1,10 @@
+example:
+  - hello:
+  - getFriends:
+  - addFriend:
+  - removeFriend:
+  - addUser:
+  - getUserID:
+  - getUser:
+  - removeUser:
+  - addRecentlyListenedEntry:

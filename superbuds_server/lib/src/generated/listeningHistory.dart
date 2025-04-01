@@ -21,7 +21,6 @@ abstract class ListeningHistory
     required this.username,
     required this.songname,
     required this.artist,
-    required this.genre,
     required this.timestamp,
   });
 
@@ -32,7 +31,6 @@ abstract class ListeningHistory
     required String username,
     required String songname,
     required String artist,
-    required String genre,
     required DateTime timestamp,
   }) = _ListeningHistoryImpl;
 
@@ -47,7 +45,6 @@ abstract class ListeningHistory
       username: jsonSerialization['username'] as String,
       songname: jsonSerialization['songname'] as String,
       artist: jsonSerialization['artist'] as String,
-      genre: jsonSerialization['genre'] as String,
       timestamp:
           _i1.DateTimeJsonExtension.fromJson(jsonSerialization['timestamp']),
     );
@@ -70,8 +67,6 @@ abstract class ListeningHistory
 
   String artist;
 
-  String genre;
-
   DateTime timestamp;
 
   @override
@@ -87,7 +82,6 @@ abstract class ListeningHistory
     String? username,
     String? songname,
     String? artist,
-    String? genre,
     DateTime? timestamp,
   });
   @override
@@ -99,7 +93,6 @@ abstract class ListeningHistory
       'username': username,
       'songname': songname,
       'artist': artist,
-      'genre': genre,
       'timestamp': timestamp.toJson(),
     };
   }
@@ -113,7 +106,6 @@ abstract class ListeningHistory
       'username': username,
       'songname': songname,
       'artist': artist,
-      'genre': genre,
       'timestamp': timestamp.toJson(),
     };
   }
@@ -158,7 +150,6 @@ class _ListeningHistoryImpl extends ListeningHistory {
     required String username,
     required String songname,
     required String artist,
-    required String genre,
     required DateTime timestamp,
   }) : super._(
           id: id,
@@ -167,7 +158,6 @@ class _ListeningHistoryImpl extends ListeningHistory {
           username: username,
           songname: songname,
           artist: artist,
-          genre: genre,
           timestamp: timestamp,
         );
 
@@ -182,7 +172,6 @@ class _ListeningHistoryImpl extends ListeningHistory {
     String? username,
     String? songname,
     String? artist,
-    String? genre,
     DateTime? timestamp,
   }) {
     return ListeningHistory(
@@ -192,7 +181,6 @@ class _ListeningHistoryImpl extends ListeningHistory {
       username: username ?? this.username,
       songname: songname ?? this.songname,
       artist: artist ?? this.artist,
-      genre: genre ?? this.genre,
       timestamp: timestamp ?? this.timestamp,
     );
   }
@@ -217,10 +205,6 @@ class ListeningHistoryTable extends _i1.Table {
       'artist',
       this,
     );
-    genre = _i1.ColumnString(
-      'genre',
-      this,
-    );
     timestamp = _i1.ColumnDateTime(
       'timestamp',
       this,
@@ -236,8 +220,6 @@ class ListeningHistoryTable extends _i1.Table {
   late final _i1.ColumnString songname;
 
   late final _i1.ColumnString artist;
-
-  late final _i1.ColumnString genre;
 
   late final _i1.ColumnDateTime timestamp;
 
@@ -261,7 +243,6 @@ class ListeningHistoryTable extends _i1.Table {
         username,
         songname,
         artist,
-        genre,
         timestamp,
       ];
 
