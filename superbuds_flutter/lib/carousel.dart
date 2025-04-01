@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:spotify_sdk/spotify_sdk.dart';
+import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
 
@@ -16,22 +16,57 @@ class CarouselPage extends StatefulWidget {
   });
 
   @override
-  State<CarouselPage> createState() => CarouselPageState();
+  State<CarouselPage> createState() => _CarouselPageState();
 }
 
-class CarouselPageState extends State<CarouselPage> {
+
+class ButtonSection extends StatelessWidget {
+  const ButtonSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // TODO: implement build
+    throw UnimplementedError();
+  }
+
+}
+
+
+class ButtonWithText extends StatelessWidget {
+  final dynamic color;
+
+  final dynamic icon;
+
+  final dynamic label;
+
+  const ButtonWithText({
+    super.key,
+    required this.color,
+    required this.icon,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // TODO: implement build
+    throw UnimplementedError();
+  }
+}
+
+class _CarouselPageState extends State<CarouselPage> {
   List<Map<String, dynamic>> recentlyListenedSongs = [];
   PlayerState? currentPlayerState;
+
 
   @override
   void initState() {
     super.initState();
     if (widget.isConnected) {
-      subscribeToPlayerState();
+      _subscribeToPlayerState();
     }
   }
 
-  void subscribeToPlayerState() {
+  void _subscribeToPlayerState() {
     widget.playerStateStream.listen((playerState) {
       if (playerState.track != null) {
         setState(() {
@@ -57,10 +92,10 @@ class CarouselPageState extends State<CarouselPage> {
     });
   }
 
-  Widget buildAlbumArt(ImageUri? imageUri) {
+  Widget _buildAlbumArt(ImageUri? imageUri) {
 
     if (imageUri == null) {
-      return buildPlaceholderArt();
+      return _buildPlaceholderArt();
     }
 
     return FutureBuilder<Uint8List?>(
@@ -70,10 +105,10 @@ class CarouselPageState extends State<CarouselPage> {
       ),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return buildPlaceholderArt(showLoading: true);
+          return _buildPlaceholderArt(showLoading: true);
         }
         if (snapshot.hasError || !snapshot.hasData) {
-          return buildPlaceholderArt(showError: true);
+          return _buildPlaceholderArt(showError: true);
         }
         return ClipRRect(
           borderRadius: BorderRadius.circular(8),
@@ -87,7 +122,7 @@ class CarouselPageState extends State<CarouselPage> {
     );
   }
 
-  Widget buildPlaceholderArt({bool showLoading = false, bool showError = false}) {
+  Widget _buildPlaceholderArt({bool showLoading = false, bool showError = false}) {
     return Container(
       width: 80,
       height: 80,
@@ -106,13 +141,15 @@ class CarouselPageState extends State<CarouselPage> {
     );
   }
 
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF54C6EB),
       appBar: AppBar(
-        title: const Text('Recently Listened Songs'),
-        backgroundColor: const Color(0xFF06D6A0)
+          title: const Text('Recently Listened Songs'),
+          backgroundColor: const Color(0xFF06D6A0)
       ),
       body: Center(
 
@@ -126,7 +163,7 @@ class CarouselPageState extends State<CarouselPage> {
             enlargeCenterPage: true,
             enableInfiniteScroll: true,
             scrollDirection: Axis.vertical,
-            viewportFraction: 0.66,
+            viewportFraction: 0.68,
           ),
           items: recentlyListenedSongs.map((song) {
             return Container(
@@ -167,7 +204,7 @@ class CarouselPageState extends State<CarouselPage> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  buildAlbumArt(song['imageUri'] as ImageUri?),
+                  _buildAlbumArt(song['imageUri'] as ImageUri?),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -181,10 +218,69 @@ class CarouselPageState extends State<CarouselPage> {
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                           ),
-                          maxLines: 2,
+                          maxLines: 4,
                           overflow: TextOverflow.ellipsis,
                         ),
+
                       ],
+                    ),
+
+                  ),
+                  ClipRect(
+                    child: SizedBox(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: const Color(0xFF048A81),
+                          ),
+                          color: const Color(0xFF048A81),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        //color: const Color(0xFF048A81),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                textStyle: TextStyle(
+                                  height: 1.2,
+                                  fontFamily: 'Dubai',
+                                  fontSize: 30,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              onPressed: () {},
+                              child: const Text('😀'),),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                textStyle: TextStyle(
+                                  height: 1.2,
+                                  fontFamily: 'Dubai',
+                                  fontSize: 30,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              onPressed: () {},
+                              child: const Text('❤️'),),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                textStyle: TextStyle(
+                                  height: 1.2,
+                                  fontFamily: 'Dubai',
+                                  fontSize: 30,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              onPressed: () {},
+                              child: const Text('+'),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ],
