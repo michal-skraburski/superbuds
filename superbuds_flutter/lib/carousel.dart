@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
+import 'package:spotify_sdk/spotify_sdk.dart';
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
 
@@ -16,10 +16,10 @@ class CarouselPage extends StatefulWidget {
   });
 
   @override
-  State<CarouselPage> createState() => _CarouselPageState();
+  State<CarouselPage> createState() => CarouselPageState();
 }
 
-class _CarouselPageState extends State<CarouselPage> {
+class CarouselPageState extends State<CarouselPage> {
   List<Map<String, dynamic>> recentlyListenedSongs = [];
   PlayerState? currentPlayerState;
 
@@ -27,11 +27,11 @@ class _CarouselPageState extends State<CarouselPage> {
   void initState() {
     super.initState();
     if (widget.isConnected) {
-      _subscribeToPlayerState();
+      subscribeToPlayerState();
     }
   }
 
-  void _subscribeToPlayerState() {
+  void subscribeToPlayerState() {
     widget.playerStateStream.listen((playerState) {
       if (playerState.track != null) {
         setState(() {
@@ -57,10 +57,10 @@ class _CarouselPageState extends State<CarouselPage> {
     });
   }
 
-  Widget _buildAlbumArt(ImageUri? imageUri) {
+  Widget buildAlbumArt(ImageUri? imageUri) {
 
     if (imageUri == null) {
-      return _buildPlaceholderArt();
+      return buildPlaceholderArt();
     }
 
     return FutureBuilder<Uint8List?>(
@@ -70,10 +70,10 @@ class _CarouselPageState extends State<CarouselPage> {
       ),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return _buildPlaceholderArt(showLoading: true);
+          return buildPlaceholderArt(showLoading: true);
         }
         if (snapshot.hasError || !snapshot.hasData) {
-          return _buildPlaceholderArt(showError: true);
+          return buildPlaceholderArt(showError: true);
         }
         return ClipRRect(
           borderRadius: BorderRadius.circular(8),
@@ -88,7 +88,7 @@ class _CarouselPageState extends State<CarouselPage> {
     );
   }
 
-  Widget _buildPlaceholderArt({bool showLoading = false, bool showError = false}) {
+  Widget buildPlaceholderArt({bool showLoading = false, bool showError = false}) {
     return Container(
       width: 80,
       height: 80,
@@ -145,7 +145,7 @@ class _CarouselPageState extends State<CarouselPage> {
               ),
               child: Row(
                 children: [
-                  _buildAlbumArt(song['imageUri'] as ImageUri?),
+                  buildAlbumArt(song['imageUri'] as ImageUri?),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
