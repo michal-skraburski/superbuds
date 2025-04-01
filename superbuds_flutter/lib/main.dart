@@ -12,6 +12,8 @@ Client client =
 
 void main() async {
   await dotenv.load(fileName: '.env');
+  final res = await client.example.addUser('Testing', 'testspotify', 'pass');
+  print(res);
   runApp(const MyApp());
 }
 
@@ -64,6 +66,7 @@ class MyHomePageState extends State<MyHomePage> {
   void _callHello() async {
     try {
       final result = await client.example.hello(_textEditingController.text);
+
       setState(() {
         _errorMessage = null;
         _resultMessage = result;

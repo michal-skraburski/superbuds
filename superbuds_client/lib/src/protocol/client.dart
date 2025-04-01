@@ -10,7 +10,110 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
-import 'protocol.dart' as _i2;
+import 'dart:async' as _i2;
+import 'protocol.dart' as _i3;
+
+/// {@category Endpoint}
+class EndpointExample extends _i1.EndpointRef {
+  EndpointExample(_i1.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'example';
+
+  _i2.Future<String> hello(String name) => caller.callServerEndpoint<String>(
+        'example',
+        'hello',
+        {'name': name},
+      );
+
+  _i2.Future<List<String>> getFriends(String username) =>
+      caller.callServerEndpoint<List<String>>(
+        'example',
+        'getFriends',
+        {'username': username},
+      );
+
+  _i2.Future<String> addFriend(
+    String username,
+    String newFriend,
+  ) =>
+      caller.callServerEndpoint<String>(
+        'example',
+        'addFriend',
+        {
+          'username': username,
+          'newFriend': newFriend,
+        },
+      );
+
+  _i2.Future<String> removeFriend(
+    String username1,
+    String username2,
+  ) =>
+      caller.callServerEndpoint<String>(
+        'example',
+        'removeFriend',
+        {
+          'username1': username1,
+          'username2': username2,
+        },
+      );
+
+  _i2.Future<String> addUser(
+    String username,
+    String spotifyuserid,
+    String password,
+  ) =>
+      caller.callServerEndpoint<String>(
+        'example',
+        'addUser',
+        {
+          'username': username,
+          'spotifyuserid': spotifyuserid,
+          'password': password,
+        },
+      );
+
+  _i2.Future<String> getUserID(String username) =>
+      caller.callServerEndpoint<String>(
+        'example',
+        'getUserID',
+        {'username': username},
+      );
+
+  _i2.Future<String> getUser(String username) =>
+      caller.callServerEndpoint<String>(
+        'example',
+        'getUser',
+        {'username': username},
+      );
+
+  _i2.Future<String> removeUser(String username) =>
+      caller.callServerEndpoint<String>(
+        'example',
+        'removeUser',
+        {'username': username},
+      );
+
+  _i2.Future<String> addRecentlyListenedEntry(
+    String username,
+    String songname,
+    String artist,
+    String genre,
+    DateTime timestamp,
+  ) =>
+      caller.callServerEndpoint<String>(
+        'example',
+        'addRecentlyListenedEntry',
+        {
+          'username': username,
+          'songname': songname,
+          'artist': artist,
+          'genre': genre,
+          'timestamp': timestamp,
+        },
+      );
+}
 
 class Client extends _i1.ServerpodClientShared {
   Client(
@@ -28,7 +131,7 @@ class Client extends _i1.ServerpodClientShared {
     bool? disconnectStreamsOnLostInternetConnection,
   }) : super(
           host,
-          _i2.Protocol(),
+          _i3.Protocol(),
           securityContext: securityContext,
           authenticationKeyManager: authenticationKeyManager,
           streamingConnectionTimeout: streamingConnectionTimeout,
@@ -37,10 +140,14 @@ class Client extends _i1.ServerpodClientShared {
           onSucceededCall: onSucceededCall,
           disconnectStreamsOnLostInternetConnection:
               disconnectStreamsOnLostInternetConnection,
-        ) {}
+        ) {
+    example = EndpointExample(this);
+  }
+
+  late final EndpointExample example;
 
   @override
-  Map<String, _i1.EndpointRef> get endpointRefLookup => {};
+  Map<String, _i1.EndpointRef> get endpointRefLookup => {'example': example};
 
   @override
   Map<String, _i1.ModuleEndpointCaller> get moduleLookup => {};

@@ -4,15 +4,18 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
+import 'package:superbuds_flutter/main.dart';
 
 class CarouselPage extends StatefulWidget {
   final bool isConnected;
+  final String username;
   final Stream<PlayerState> playerStateStream;
 
   const CarouselPage({
     super.key,
     required this.isConnected,
     required this.playerStateStream,
+    required this.username,
   });
 
   @override
@@ -71,6 +74,7 @@ class _CarouselPageState extends State<CarouselPage> {
       if (playerState.track != null) {
         setState(() {
           currentPlayerState = playerState;
+
           final currentTrack = {
             'title': playerState.track!.name,
             'artist': playerState.track!.artist.name,
@@ -83,11 +87,13 @@ class _CarouselPageState extends State<CarouselPage> {
 
           if (existingIndex == -1) {
             recentlyListenedSongs.insert(0, currentTrack);
+            client.example.addRecentlyListenedEntry('Testing', (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), '', DateTime.timestamp());
             if (recentlyListenedSongs.length > 10) {
               recentlyListenedSongs.removeLast();
             }
           }
         });
+        //client.example.addRecentlyListenedEntry('Testing', (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), '', DateTime.timestamp());
       }
     });
   }
