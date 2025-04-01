@@ -1,0 +1,16 @@
+class: Friends
+table: friends
+fields:
+  friend: Supermembers?, relation
+  friend2: Supermembers?, relation
+indexes:
+  friend_unique_idx:
+    fields: friendId, friend2Id
+    unique: true
+  friend2_unique_idx:
+    fields: friend2Id, friendId
+    unique: true
+
+
+
+  

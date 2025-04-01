@@ -1,0 +1,8 @@
+class: Supermembers
+table: supermembers
+fields:
+  username: String
+  spotifyuserid: String
+  password: String
+
+

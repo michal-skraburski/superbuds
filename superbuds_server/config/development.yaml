@@ -9,7 +9,7 @@
 # Configuration for the main API server.
 apiServer:
   port: 8080
-  publicHost: localhost
+  publicHost: 217.154.18.52
   publicPort: 8080
   publicScheme: http
 

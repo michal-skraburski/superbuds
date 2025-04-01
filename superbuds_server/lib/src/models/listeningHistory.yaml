@@ -1,0 +1,10 @@
+class: ListeningHistory
+
+table: listeninghistory
+fields:
+  user: Supermembers?, relation
+  username: String
+  songname: String
+  artist: String
+  genre: String
+  timestamp: DateTime

@@ -14,22 +14,29 @@ import 'package:serverpod_client/serverpod_client.dart' as _i1;
 abstract class Example implements _i1.SerializableModel {
   Example._({
     required this.name,
+    required this.username,
     required this.data,
   });
 
   factory Example({
     required String name,
+    required List<String> username,
     required int data,
   }) = _ExampleImpl;
 
   factory Example.fromJson(Map<String, dynamic> jsonSerialization) {
     return Example(
       name: jsonSerialization['name'] as String,
+      username: (jsonSerialization['username'] as List)
+          .map((e) => e as String)
+          .toList(),
       data: jsonSerialization['data'] as int,
     );
   }
 
   String name;
+
+  List<String> username;
 
   int data;
 
@@ -38,12 +45,14 @@ abstract class Example implements _i1.SerializableModel {
   @_i1.useResult
   Example copyWith({
     String? name,
+    List<String>? username,
     int? data,
   });
   @override
   Map<String, dynamic> toJson() {
     return {
       'name': name,
+      'username': username.toJson(),
       'data': data,
     };
   }
@@ -57,9 +66,11 @@ abstract class Example implements _i1.SerializableModel {
 class _ExampleImpl extends Example {
   _ExampleImpl({
     required String name,
+    required List<String> username,
     required int data,
   }) : super._(
           name: name,
+          username: username,
           data: data,
         );
 
@@ -69,10 +80,12 @@ class _ExampleImpl extends Example {
   @override
   Example copyWith({
     String? name,
+    List<String>? username,
     int? data,
   }) {
     return Example(
       name: name ?? this.name,
+      username: username ?? this.username.map((e0) => e0).toList(),
       data: data ?? this.data,
     );
   }
