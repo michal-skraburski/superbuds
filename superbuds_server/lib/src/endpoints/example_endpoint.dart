@@ -68,8 +68,6 @@ class ExampleEndpoint extends pod.Endpoint {
   }
 
   Future<String> addFriend(pod.Session session, String username, String newFriend) async{
-
-  
       final userIDusername = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
       if (userIDusername.isEmpty) {
         print("Could not find userID for: $username");
@@ -87,7 +85,6 @@ class ExampleEndpoint extends pod.Endpoint {
 
       await Friends.db.insertRow(session, friends);
       return "Success";
-
   }
 
   Future<String> removeFriend(pod.Session session, String username1, String username2) async{
