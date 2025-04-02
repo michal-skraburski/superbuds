@@ -1,7 +1,8 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:group_list_view/group_list_view.dart';
-import 'main.dart';
+import 'add_friend.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 
 class FriendList extends StatefulWidget {
   const FriendList({super.key});
@@ -27,7 +28,16 @@ class _FriendListState extends State<FriendList> {
             style: TextStyle(
               color: Colors.white,
             )),
-        backgroundColor: const Color(0xFF06D6A0)
+        backgroundColor: const Color(0xFF06D6A0),
+        actions: [
+          IconButton(icon: Icon(Icons.add),
+          onPressed: () {
+            Navigator.push(context,
+                MaterialPageRoute(builder: (context) => AddFriend()),
+            );
+          })
+        ],
+
       ),
       body: Container(
         padding: EdgeInsets.symmetric(horizontal: 20),
