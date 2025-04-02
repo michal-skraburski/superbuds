@@ -1,7 +1,7 @@
 example:
   - hello:
   - getFriendsByUser:
-  - getFriendsByUsername:
+  - getFriends:
   - addFriendReq:
   - acceptFriendReq:
   - addFriend:

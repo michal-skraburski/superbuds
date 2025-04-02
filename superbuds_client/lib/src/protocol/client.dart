@@ -35,16 +35,16 @@ class EndpointExample extends _i1.EndpointRef {
         {'user': user},
       );
 
-  _i2.Future<List<_i3.Supermembers>> getFriendsByUsername(String username) =>
+  _i2.Future<List<_i3.Supermembers>> getFriends(String username) =>
       caller.callServerEndpoint<List<_i3.Supermembers>>(
         'example',
-        'getFriendsByUsername',
+        'getFriends',
         {'username': username},
       );
 
   _i2.Future<void> addFriendReq(
-    _i3.Supermembers username,
-    _i3.Supermembers newFriend,
+    String username,
+    String newFriend,
   ) =>
       caller.callServerEndpoint<void>(
         'example',

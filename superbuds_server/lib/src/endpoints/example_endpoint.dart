@@ -1,10 +1,8 @@
-import 'package:dartz/dartz.dart';
 import 'package:serverpod/serverpod.dart' as pod;
 import 'package:superbuds_server/src/generated/friends.dart';
 import 'package:superbuds_server/src/generated/listeningHistory.dart';
 import 'package:superbuds_server/src/generated/supermembers.dart';
 import '../example_util.dart';
-import 'package:postgres/postgres.dart' as postgres;
 
 
 // This is an example endpoint of your server. It's best practice to use the
@@ -48,7 +46,7 @@ class ExampleEndpoint extends pod.Endpoint {
       );
 
       for (var friend in result) {
-        final friendId = friend.friendId == user.id ? friend.friendId: friend.friend2Id;
+        final friendId = friend.friendId == user.id ? friend.friend2Id: friend.friendId;
         final friendUser = await Supermembers.db.find(
           session,
           where: (t) => t.id.equals(friendId),
@@ -64,7 +62,7 @@ class ExampleEndpoint extends pod.Endpoint {
       return data;
   }
 
-  Future<List<Supermembers>> getFriendsByUsername(pod.Session session, String username) async{
+  Future<List<Supermembers>> getFriends(pod.Session session, String username) async{
       List<Supermembers> data = [];
 
       final res = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
@@ -78,7 +76,7 @@ class ExampleEndpoint extends pod.Endpoint {
       );
 
       for (var friend in result) {
-        final friendId = friend.friendId == res[0].id ? friend.friendId: friend.friend2Id;
+        final friendId = friend.friendId == res[0].id ? friend.friend2Id: friend.friendId;
         final friendUser = await Supermembers.db.find(
           session,
           where: (t) => t.id.equals(friendId),
@@ -94,35 +92,48 @@ class ExampleEndpoint extends pod.Endpoint {
       return data;
   }
 
-  Future<void> addFriendReq(pod.Session session, Supermembers username, Supermembers newFriend) async {
+  Future<void> addFriendReq(pod.Session session, String username, String newFriend) async {
     try {
+      // Fetch user IDs for the provided usernames
+      final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
+      if (user.isEmpty) {
+        print("Could not find userID for: $username");
+        throw Exception("Could not find userID for: $username");
+      }
+
+      final friend = await Supermembers.db.find(session, where: (t) => t.username.equals(newFriend));
+      if (friend.isEmpty) {
+        print("Could not find userID for: $newFriend");
+        throw Exception("Could not find userID for: $newFriend");
+      }
+
       // Check if a friend request already exists
       final existingRequest = await Friends.db.find(
         session,
-        where: (t) => (t.friendId.equals(username.id) & t.friend2Id.equals(newFriend.id)) |
-                      (t.friendId.equals(newFriend.id) & t.friend2Id.equals(username.id)),
+        where: (t) => (t.friendId.equals(user[0].id) & t.friend2Id.equals(friend[0].id)) |
+                      (t.friendId.equals(friend[0].id) & t.friend2Id.equals(user[0].id)),
       );
 
       if (existingRequest.isNotEmpty) {
-        print("Friend request already exists between ${username.username} and ${newFriend.username}");
+        print("Friend request already exists between $username and $newFriend");
         throw Exception("Friend request already exists");
       }
 
       // Create a new friend request
       final friendRequest = Friends(
-        friendId: username.id!,
-        friend2Id: newFriend.id!,
+        friendId: user[0].id!,
+        friend2Id: friend[0].id!,
         areFriends: false, // Indicates it's a request, not an established friendship
       );
 
       await Friends.db.insertRow(session, friendRequest);
 
-      print("Friend request sent from ${username.username} to ${newFriend.username}");
+      print("Friend request sent from $username to $newFriend");
     } catch (e) {
       print("Failed to send friend request: $e");
       throw Exception("Failed to send friend request");
     }
-  } 
+  }
 
   Future<void> acceptFriendReq(pod.Session session, Supermembers username, Supermembers newFriend) async {
     try {
