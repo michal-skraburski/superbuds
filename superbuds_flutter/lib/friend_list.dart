@@ -23,14 +23,24 @@ class _FriendListState extends State<FriendList> {
     return Scaffold(
       backgroundColor: const Color(0xFF54C6EB),
       appBar: AppBar(
-        title: Text(
-            "Your friends!",
-            style: TextStyle(
+        title: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 2.0),
+          decoration: BoxDecoration(
+            border: Border.all(
               color: Colors.white,
-            )),
+              width: 3.0
+            ),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10.0),
+          ),
+          child: Text(
+              "Your friends!",
+              style: GoogleFonts.kanit(),
+          ),
+        ),
         backgroundColor: const Color(0xFF06D6A0),
         actions: [
-          IconButton(icon: Icon(Icons.add),
+          IconButton(icon: Icon(Icons.person_add),
           onPressed: () {
             Navigator.push(context,
                 MaterialPageRoute(builder: (context) => AddFriend()),
