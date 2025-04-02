@@ -36,7 +36,6 @@ dependencies:
   logger: ^2.5.0
   flutter_custom_carousel: ^0.1.0+1
   carousel_slider: ^5.0.0
-  dartz: ^0.10.1
   group_list_view: ^1.1.1
   google_fonts: ^6.2.1
 
