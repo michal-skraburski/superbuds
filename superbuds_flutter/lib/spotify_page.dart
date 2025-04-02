@@ -10,6 +10,7 @@ import 'package:spotify_sdk/models/player_context.dart';
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/spotify_sdk.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:superbuds_flutter/friend_list.dart';
 import 'package:superbuds_flutter/main.dart';
 
 import 'carousel.dart';
@@ -419,6 +420,17 @@ class HomeState extends State<SpotifyWidgetHome> {
                     const SnackBar(content: Text('Please connect to Spotify first')),
                   );
                 }
+              },
+            ),
+            ElevatedButton(
+              child: const Text("View Friends List"),
+              onPressed: (){
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => FriendList()
+                  ),
+                );
               },
             ),
             _connected

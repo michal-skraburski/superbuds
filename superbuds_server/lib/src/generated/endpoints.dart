@@ -11,6 +11,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
 import '../endpoints/example_endpoint.dart' as _i2;
+import 'package:superbuds_server/src/generated/supermembers.dart' as _i3;
 
 class Endpoints extends _i1.EndpointDispatch {
   @override
@@ -61,6 +62,54 @@ class Endpoints extends _i1.EndpointDispatch {
               (endpoints['example'] as _i2.ExampleEndpoint).getFriends(
             session,
             params['username'],
+          ),
+        ),
+        'addFriendReq': _i1.MethodConnector(
+          name: 'addFriendReq',
+          params: {
+            'username': _i1.ParameterDescription(
+              name: 'username',
+              type: _i1.getType<_i3.Supermembers>(),
+              nullable: false,
+            ),
+            'newFriend': _i1.ParameterDescription(
+              name: 'newFriend',
+              type: _i1.getType<_i3.Supermembers>(),
+              nullable: false,
+            ),
+          },
+          call: (
+            _i1.Session session,
+            Map<String, dynamic> params,
+          ) async =>
+              (endpoints['example'] as _i2.ExampleEndpoint).addFriendReq(
+            session,
+            params['username'],
+            params['newFriend'],
+          ),
+        ),
+        'acceptFriendReq': _i1.MethodConnector(
+          name: 'acceptFriendReq',
+          params: {
+            'username': _i1.ParameterDescription(
+              name: 'username',
+              type: _i1.getType<_i3.Supermembers>(),
+              nullable: false,
+            ),
+            'newFriend': _i1.ParameterDescription(
+              name: 'newFriend',
+              type: _i1.getType<_i3.Supermembers>(),
+              nullable: false,
+            ),
+          },
+          call: (
+            _i1.Session session,
+            Map<String, dynamic> params,
+          ) async =>
+              (endpoints['example'] as _i2.ExampleEndpoint).acceptFriendReq(
+            session,
+            params['username'],
+            params['newFriend'],
           ),
         ),
         'addFriend': _i1.MethodConnector(
@@ -236,6 +285,48 @@ class Endpoints extends _i1.EndpointDispatch {
             params['artist'],
             params['timestamp'],
             params['imageUri'],
+          ),
+        ),
+        'getUserByUsername': _i1.MethodConnector(
+          name: 'getUserByUsername',
+          params: {
+            'username': _i1.ParameterDescription(
+              name: 'username',
+              type: _i1.getType<String>(),
+              nullable: false,
+            )
+          },
+          call: (
+            _i1.Session session,
+            Map<String, dynamic> params,
+          ) async =>
+              (endpoints['example'] as _i2.ExampleEndpoint).getUserByUsername(
+            session,
+            params['username'],
+          ),
+        ),
+        'areFriends': _i1.MethodConnector(
+          name: 'areFriends',
+          params: {
+            'a': _i1.ParameterDescription(
+              name: 'a',
+              type: _i1.getType<_i3.Supermembers>(),
+              nullable: false,
+            ),
+            'b': _i1.ParameterDescription(
+              name: 'b',
+              type: _i1.getType<_i3.Supermembers>(),
+              nullable: false,
+            ),
+          },
+          call: (
+            _i1.Session session,
+            Map<String, dynamic> params,
+          ) async =>
+              (endpoints['example'] as _i2.ExampleEndpoint).areFriends(
+            session,
+            params['a'],
+            params['b'],
           ),
         ),
         'getRecentlyListenedSongs': _i1.MethodConnector(

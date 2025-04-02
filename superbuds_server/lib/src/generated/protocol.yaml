@@ -1,6 +1,8 @@
 example:
   - hello:
   - getFriends:
+  - addFriendReq:
+  - acceptFriendReq:
   - addFriend:
   - removeFriend:
   - addUser:
@@ -8,4 +10,6 @@ example:
   - getUser:
   - removeUser:
   - addRecentlyListenedEntry:
+  - getUserByUsername:
+  - areFriends:
   - getRecentlyListenedSongs:
