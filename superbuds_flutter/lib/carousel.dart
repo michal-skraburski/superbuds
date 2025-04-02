@@ -65,11 +65,11 @@ class _CarouselPageState extends State<CarouselPage> {
   void initState() {
     super.initState();
     if (widget.isConnected) {
-      _subscribeToPlayerState();
+      songToDatabase();
     }
   }
 
-  void _subscribeToPlayerState() {
+  void songToDatabase() {
     widget.playerStateStream.listen((playerState) {
       if (playerState.track != null) {
         setState(() {
