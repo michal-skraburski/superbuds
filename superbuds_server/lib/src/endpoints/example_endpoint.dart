@@ -182,7 +182,8 @@ class ExampleEndpoint extends pod.Endpoint {
       String username,
       String songname,
       String artist,
-      DateTime timestamp)
+      DateTime timestamp,
+      String imageUri)
   async {
     final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
     if (user.isEmpty) {
@@ -197,6 +198,7 @@ class ExampleEndpoint extends pod.Endpoint {
       user: user[0],
       artist: artist, // This is broken atm
       timestamp: timestamp,
+      imageUri: imageUri,
     );
 
      ListeningHistory.db.insertRow(session, newEntry);

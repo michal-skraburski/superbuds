@@ -22,6 +22,7 @@ abstract class ListeningHistory
     required this.songname,
     required this.artist,
     required this.timestamp,
+    this.imageUri,
   });
 
   factory ListeningHistory({
@@ -32,6 +33,7 @@ abstract class ListeningHistory
     required String songname,
     required String artist,
     required DateTime timestamp,
+    String? imageUri,
   }) = _ListeningHistoryImpl;
 
   factory ListeningHistory.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -47,6 +49,7 @@ abstract class ListeningHistory
       artist: jsonSerialization['artist'] as String,
       timestamp:
           _i1.DateTimeJsonExtension.fromJson(jsonSerialization['timestamp']),
+      imageUri: jsonSerialization['imageUri'] as String?,
     );
   }
 
@@ -69,6 +72,8 @@ abstract class ListeningHistory
 
   DateTime timestamp;
 
+  String? imageUri;
+
   @override
   _i1.Table get table => t;
 
@@ -83,6 +88,7 @@ abstract class ListeningHistory
     String? songname,
     String? artist,
     DateTime? timestamp,
+    String? imageUri,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -94,6 +100,7 @@ abstract class ListeningHistory
       'songname': songname,
       'artist': artist,
       'timestamp': timestamp.toJson(),
+      if (imageUri != null) 'imageUri': imageUri,
     };
   }
 
@@ -107,6 +114,7 @@ abstract class ListeningHistory
       'songname': songname,
       'artist': artist,
       'timestamp': timestamp.toJson(),
+      if (imageUri != null) 'imageUri': imageUri,
     };
   }
 
@@ -151,6 +159,7 @@ class _ListeningHistoryImpl extends ListeningHistory {
     required String songname,
     required String artist,
     required DateTime timestamp,
+    String? imageUri,
   }) : super._(
           id: id,
           userId: userId,
@@ -159,6 +168,7 @@ class _ListeningHistoryImpl extends ListeningHistory {
           songname: songname,
           artist: artist,
           timestamp: timestamp,
+          imageUri: imageUri,
         );
 
   /// Returns a shallow copy of this [ListeningHistory]
@@ -173,6 +183,7 @@ class _ListeningHistoryImpl extends ListeningHistory {
     String? songname,
     String? artist,
     DateTime? timestamp,
+    Object? imageUri = _Undefined,
   }) {
     return ListeningHistory(
       id: id is int? ? id : this.id,
@@ -182,6 +193,7 @@ class _ListeningHistoryImpl extends ListeningHistory {
       songname: songname ?? this.songname,
       artist: artist ?? this.artist,
       timestamp: timestamp ?? this.timestamp,
+      imageUri: imageUri is String? ? imageUri : this.imageUri,
     );
   }
 }
@@ -209,6 +221,10 @@ class ListeningHistoryTable extends _i1.Table {
       'timestamp',
       this,
     );
+    imageUri = _i1.ColumnString(
+      'imageUri',
+      this,
+    );
   }
 
   late final _i1.ColumnInt userId;
@@ -222,6 +238,8 @@ class ListeningHistoryTable extends _i1.Table {
   late final _i1.ColumnString artist;
 
   late final _i1.ColumnDateTime timestamp;
+
+  late final _i1.ColumnString imageUri;
 
   _i2.SupermembersTable get user {
     if (_user != null) return _user!;
@@ -244,6 +262,7 @@ class ListeningHistoryTable extends _i1.Table {
         songname,
         artist,
         timestamp,
+        imageUri,
       ];
 
   @override

@@ -93,7 +93,7 @@ class _CarouselPageState extends State<CarouselPage> {
         final currentTrack = {
           'songName': playerState.track!.name,
           'artist': playerState.track!.artist.name,
-          'imageUri': playerState.track!.imageUri,
+          'imageUri': playerState.track!.imageUri.raw,
         };
 
         final existingIndex = recentlyListenedSongs.indexWhere((track) =>
@@ -103,7 +103,9 @@ class _CarouselPageState extends State<CarouselPage> {
         if (existingIndex == -1) {
           setState(() {
             recentlyListenedSongs.insert(0, currentTrack);
-            client.example.addRecentlyListenedEntry('Testing', (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), DateTime.timestamp());
+            client.example.addRecentlyListenedEntry('Testing', (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), DateTime.timestamp(), (playerState.track?.imageUri.raw).toString()).catchError((e) {;
+              print("Error sending song to database: $e");
+            });
             if (recentlyListenedSongs.length > 10) {
               recentlyListenedSongs.removeLast();
             }
@@ -116,6 +118,7 @@ class _CarouselPageState extends State<CarouselPage> {
             currentTrack['songName'].toString(),
             currentTrack['artist'].toString(),
             DateTime.now(),
+            currentTrack['imageUri'].toString(),
           ).catchError((e) {
             print("Error sending song to database: $e");
           });
@@ -124,16 +127,14 @@ class _CarouselPageState extends State<CarouselPage> {
     });
   }
 
-
-  Widget _buildAlbumArt(ImageUri? imageUri) {
-
+  Widget _buildAlbumArt(String? imageUri) {
     if (imageUri == null) {
       return _buildPlaceholderArt();
     }
 
     return FutureBuilder<Uint8List?>(
       future: SpotifySdk.getImage(
-        imageUri: imageUri,
+        imageUri: ImageUri(imageUri),
         dimension: ImageDimension.large,
       ),
       builder: (context, snapshot) {
@@ -141,6 +142,7 @@ class _CarouselPageState extends State<CarouselPage> {
           return _buildPlaceholderArt(showLoading: true);
         }
         if (snapshot.hasError || !snapshot.hasData) {
+          print("Error loading album art: ${snapshot.error}");
           return _buildPlaceholderArt(showError: true);
         }
         return ClipRRect(
@@ -149,6 +151,7 @@ class _CarouselPageState extends State<CarouselPage> {
             snapshot.data!,
             width: 300,
             height: 300,
+            fit: BoxFit.cover,
           ),
         );
       },
@@ -174,6 +177,7 @@ class _CarouselPageState extends State<CarouselPage> {
     );
   }
 
+
   Future<void> _fetchRecentlyListened() async {
     try {
       final username = widget.username ;
@@ -184,7 +188,7 @@ class _CarouselPageState extends State<CarouselPage> {
           return {
             'title': item.songname,
             'artist': item.artist,
-            'timestamp': item.timestamp,
+            'timestamp': item.timestamp
           };
         }).toList();
         _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
@@ -264,7 +268,7 @@ class _CarouselPageState extends State<CarouselPage> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  _buildAlbumArt(song['imageUri'] as ImageUri?),
+                  _buildAlbumArt(song['imageUri'] as String?),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(

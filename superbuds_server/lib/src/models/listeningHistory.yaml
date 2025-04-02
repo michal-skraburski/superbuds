@@ -7,3 +7,4 @@ fields:
   songname: String
   artist: String
   timestamp: DateTime
+  imageUri: String?

@@ -101,6 +101,7 @@ class EndpointExample extends _i1.EndpointRef {
     String songname,
     String artist,
     DateTime timestamp,
+    String imageUri,
   ) =>
       caller.callServerEndpoint<String>(
         'example',
@@ -110,6 +111,7 @@ class EndpointExample extends _i1.EndpointRef {
           'songname': songname,
           'artist': artist,
           'timestamp': timestamp,
+          'imageUri': imageUri,
         },
       );
 

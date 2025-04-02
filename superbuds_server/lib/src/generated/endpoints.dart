@@ -218,6 +218,11 @@ class Endpoints extends _i1.EndpointDispatch {
               type: _i1.getType<DateTime>(),
               nullable: false,
             ),
+            'imageUri': _i1.ParameterDescription(
+              name: 'imageUri',
+              type: _i1.getType<String>(),
+              nullable: false,
+            ),
           },
           call: (
             _i1.Session session,
@@ -230,6 +235,7 @@ class Endpoints extends _i1.EndpointDispatch {
             params['songname'],
             params['artist'],
             params['timestamp'],
+            params['imageUri'],
           ),
         ),
         'getRecentlyListenedSongs': _i1.MethodConnector(

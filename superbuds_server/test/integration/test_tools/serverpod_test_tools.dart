@@ -378,6 +378,7 @@ class _ExampleEndpoint {
     String songname,
     String artist,
     DateTime timestamp,
+    String imageUri,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -395,6 +396,7 @@ class _ExampleEndpoint {
             'songname': songname,
             'artist': artist,
             'timestamp': timestamp,
+            'imageUri': imageUri,
           }),
           serializationManager: _serializationManager,
         );

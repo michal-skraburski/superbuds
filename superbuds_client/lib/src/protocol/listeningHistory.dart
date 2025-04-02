@@ -21,6 +21,7 @@ abstract class ListeningHistory implements _i1.SerializableModel {
     required this.songname,
     required this.artist,
     required this.timestamp,
+    this.imageUri,
   });
 
   factory ListeningHistory({
@@ -31,6 +32,7 @@ abstract class ListeningHistory implements _i1.SerializableModel {
     required String songname,
     required String artist,
     required DateTime timestamp,
+    String? imageUri,
   }) = _ListeningHistoryImpl;
 
   factory ListeningHistory.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -46,6 +48,7 @@ abstract class ListeningHistory implements _i1.SerializableModel {
       artist: jsonSerialization['artist'] as String,
       timestamp:
           _i1.DateTimeJsonExtension.fromJson(jsonSerialization['timestamp']),
+      imageUri: jsonSerialization['imageUri'] as String?,
     );
   }
 
@@ -66,6 +69,8 @@ abstract class ListeningHistory implements _i1.SerializableModel {
 
   DateTime timestamp;
 
+  String? imageUri;
+
   /// Returns a shallow copy of this [ListeningHistory]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -77,6 +82,7 @@ abstract class ListeningHistory implements _i1.SerializableModel {
     String? songname,
     String? artist,
     DateTime? timestamp,
+    String? imageUri,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -88,6 +94,7 @@ abstract class ListeningHistory implements _i1.SerializableModel {
       'songname': songname,
       'artist': artist,
       'timestamp': timestamp.toJson(),
+      if (imageUri != null) 'imageUri': imageUri,
     };
   }
 
@@ -108,6 +115,7 @@ class _ListeningHistoryImpl extends ListeningHistory {
     required String songname,
     required String artist,
     required DateTime timestamp,
+    String? imageUri,
   }) : super._(
           id: id,
           userId: userId,
@@ -116,6 +124,7 @@ class _ListeningHistoryImpl extends ListeningHistory {
           songname: songname,
           artist: artist,
           timestamp: timestamp,
+          imageUri: imageUri,
         );
 
   /// Returns a shallow copy of this [ListeningHistory]
@@ -130,6 +139,7 @@ class _ListeningHistoryImpl extends ListeningHistory {
     String? songname,
     String? artist,
     DateTime? timestamp,
+    Object? imageUri = _Undefined,
   }) {
     return ListeningHistory(
       id: id is int? ? id : this.id,
@@ -139,6 +149,7 @@ class _ListeningHistoryImpl extends ListeningHistory {
       songname: songname ?? this.songname,
       artist: artist ?? this.artist,
       timestamp: timestamp ?? this.timestamp,
+      imageUri: imageUri is String? ? imageUri : this.imageUri,
     );
   }
 }
