@@ -255,7 +255,7 @@ class _CarouselPageState extends State<CarouselPage> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    song['songName'],
+                    song['title'],
                     style: const TextStyle(
                       fontSize: 30,
                       color: Colors.white,
