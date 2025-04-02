@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:serverpod/serverpod.dart' as pod;
 import 'package:superbuds_server/src/generated/friends.dart';
 import 'package:superbuds_server/src/generated/listeningHistory.dart';
@@ -67,6 +68,65 @@ class ExampleEndpoint extends pod.Endpoint {
         return data;
   }
 
+  Future<Either<bool, String>> addFriendReq(pod.Session session, Supermembers username, Supermembers newFriend) async {
+    try {
+      // Check if a friend request already exists
+      final existingRequest = await Friends.db.find(
+        session,
+        where: (t) => (t.friendId.equals(username.id) & t.friend2Id.equals(newFriend.id)) |
+                      (t.friendId.equals(newFriend.id) & t.friend2Id.equals(username.id)),
+      );
+
+      if (existingRequest.isNotEmpty) {
+        print("Friend request already exists between ${username.username} and ${newFriend.username}");
+        return right("Friend request already exists");
+      }
+
+      // Create a new friend request
+      final friendRequest = Friends(
+        friendId: username.id!,
+        friend2Id: newFriend.id!,
+        areFriends: false, // Indicates it's a request, not an established friendship
+      );
+
+      await Friends.db.insertRow(session, friendRequest);
+
+      print("Friend request sent from ${username.username} to ${newFriend.username}");
+      return left(true);
+    } catch (e) {
+      print("Failed to send friend request: $e");
+      return right("Failed to send friend request");
+    }
+  } 
+
+  Future<Either<bool, String>> acceptFriendReq(pod.Session session, Supermembers username, Supermembers newFriend) async {
+    try {
+      // Check if a friend request exists
+      final existingRequest = await Friends.db.find(
+        session,
+        where: (t) => (t.friendId.equals(username.id) & t.friend2Id.equals(newFriend.id)) |
+                      (t.friendId.equals(newFriend.id) & t.friend2Id.equals(username.id)),
+      );
+
+      if (existingRequest.isEmpty) {
+        print("No friend request exists between ${username.username} and ${newFriend.username}");
+        return right("No friend request exists");
+      }
+
+      // Update the existing request to establish friendship
+      final updatedRequest = existingRequest[0];
+      updatedRequest.areFriends = true;
+
+      await Friends.db.updateRow(session, updatedRequest);
+
+      print("Friend request accepted between ${username.username} and ${newFriend.username}");
+      return left(true);
+    } catch (e) {
+      print("Failed to accept friend request: $e");
+      return right("Failed to accept friend request");
+    }
+  }
+
   Future<String> addFriend(pod.Session session, String username, String newFriend) async{
 
   
@@ -83,7 +143,7 @@ class ExampleEndpoint extends pod.Endpoint {
       }
 
 
-      final friends = Friends(friend2Id: userIDusername[0].id!, friendId: userIDnewFriend[0].id!);
+      final friends = Friends(friend2Id: userIDusername[0].id!, friendId: userIDnewFriend[0].id!, areFriends: true);
 
       await Friends.db.insertRow(session, friends);
       return "Success";
@@ -203,6 +263,28 @@ class ExampleEndpoint extends pod.Endpoint {
 
     print("Successfully added recently listened entry for user: $username");
     return "RecentlyListenedEntry Successfully Added";
+  }
+
+  Future<Option<Supermembers>> getUserByUsername(pod.Session session, String username) async {
+    final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
+    if (user.isEmpty) {
+      print("Could not find userID for: $username");
+//      throw Exception("Could not find userID for: $username");
+      return none();
+    }
+
+    print("Successfully found user: $username");
+    return some(user[0]);
+  }
+
+  Future<bool> areFriends(pod.Session sesh, Supermembers a, Supermembers b) async {
+    final result = await Friends.db.find(
+      sesh,
+      where: (t) => (t.friendId.equals(a.id) & t.friend2Id.equals(b.id)) |
+                   (t.friendId.equals(b.id) & t.friend2Id.equals(a.id)),
+    );
+
+    return result.isNotEmpty;
   }
 
   Future<List<ListeningHistory>> getRecentlyListenedSongs(pod.Session session, String username) async {

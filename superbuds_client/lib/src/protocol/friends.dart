@@ -19,6 +19,7 @@ abstract class Friends implements _i1.SerializableModel {
     this.friend,
     required this.friend2Id,
     this.friend2,
+    required this.areFriends,
   });
 
   factory Friends({
@@ -27,6 +28,7 @@ abstract class Friends implements _i1.SerializableModel {
     _i2.Supermembers? friend,
     required int friend2Id,
     _i2.Supermembers? friend2,
+    required bool areFriends,
   }) = _FriendsImpl;
 
   factory Friends.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -42,6 +44,7 @@ abstract class Friends implements _i1.SerializableModel {
           ? null
           : _i2.Supermembers.fromJson(
               (jsonSerialization['friend2'] as Map<String, dynamic>)),
+      areFriends: jsonSerialization['areFriends'] as bool,
     );
   }
 
@@ -58,6 +61,8 @@ abstract class Friends implements _i1.SerializableModel {
 
   _i2.Supermembers? friend2;
 
+  bool areFriends;
+
   /// Returns a shallow copy of this [Friends]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -67,6 +72,7 @@ abstract class Friends implements _i1.SerializableModel {
     _i2.Supermembers? friend,
     int? friend2Id,
     _i2.Supermembers? friend2,
+    bool? areFriends,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -76,6 +82,7 @@ abstract class Friends implements _i1.SerializableModel {
       if (friend != null) 'friend': friend?.toJson(),
       'friend2Id': friend2Id,
       if (friend2 != null) 'friend2': friend2?.toJson(),
+      'areFriends': areFriends,
     };
   }
 
@@ -94,12 +101,14 @@ class _FriendsImpl extends Friends {
     _i2.Supermembers? friend,
     required int friend2Id,
     _i2.Supermembers? friend2,
+    required bool areFriends,
   }) : super._(
           id: id,
           friendId: friendId,
           friend: friend,
           friend2Id: friend2Id,
           friend2: friend2,
+          areFriends: areFriends,
         );
 
   /// Returns a shallow copy of this [Friends]
@@ -112,6 +121,7 @@ class _FriendsImpl extends Friends {
     Object? friend = _Undefined,
     int? friend2Id,
     Object? friend2 = _Undefined,
+    bool? areFriends,
   }) {
     return Friends(
       id: id is int? ? id : this.id,
@@ -120,6 +130,7 @@ class _FriendsImpl extends Friends {
       friend2Id: friend2Id ?? this.friend2Id,
       friend2:
           friend2 is _i2.Supermembers? ? friend2 : this.friend2?.copyWith(),
+      areFriends: areFriends ?? this.areFriends,
     );
   }
 }

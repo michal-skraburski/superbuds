@@ -3,6 +3,7 @@ table: friends
 fields:
   friend: Supermembers?, relation
   friend2: Supermembers?, relation
+  areFriends: bool
 indexes:
   friend_unique_idx:
     fields: friendId, friend2Id

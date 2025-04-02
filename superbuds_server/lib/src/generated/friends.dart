@@ -19,6 +19,7 @@ abstract class Friends implements _i1.TableRow, _i1.ProtocolSerialization {
     this.friend,
     required this.friend2Id,
     this.friend2,
+    required this.areFriends,
   });
 
   factory Friends({
@@ -27,6 +28,7 @@ abstract class Friends implements _i1.TableRow, _i1.ProtocolSerialization {
     _i2.Supermembers? friend,
     required int friend2Id,
     _i2.Supermembers? friend2,
+    required bool areFriends,
   }) = _FriendsImpl;
 
   factory Friends.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -42,6 +44,7 @@ abstract class Friends implements _i1.TableRow, _i1.ProtocolSerialization {
           ? null
           : _i2.Supermembers.fromJson(
               (jsonSerialization['friend2'] as Map<String, dynamic>)),
+      areFriends: jsonSerialization['areFriends'] as bool,
     );
   }
 
@@ -60,6 +63,8 @@ abstract class Friends implements _i1.TableRow, _i1.ProtocolSerialization {
 
   _i2.Supermembers? friend2;
 
+  bool areFriends;
+
   @override
   _i1.Table get table => t;
 
@@ -72,6 +77,7 @@ abstract class Friends implements _i1.TableRow, _i1.ProtocolSerialization {
     _i2.Supermembers? friend,
     int? friend2Id,
     _i2.Supermembers? friend2,
+    bool? areFriends,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -81,6 +87,7 @@ abstract class Friends implements _i1.TableRow, _i1.ProtocolSerialization {
       if (friend != null) 'friend': friend?.toJson(),
       'friend2Id': friend2Id,
       if (friend2 != null) 'friend2': friend2?.toJson(),
+      'areFriends': areFriends,
     };
   }
 
@@ -92,6 +99,7 @@ abstract class Friends implements _i1.TableRow, _i1.ProtocolSerialization {
       if (friend != null) 'friend': friend?.toJsonForProtocol(),
       'friend2Id': friend2Id,
       if (friend2 != null) 'friend2': friend2?.toJsonForProtocol(),
+      'areFriends': areFriends,
     };
   }
 
@@ -140,12 +148,14 @@ class _FriendsImpl extends Friends {
     _i2.Supermembers? friend,
     required int friend2Id,
     _i2.Supermembers? friend2,
+    required bool areFriends,
   }) : super._(
           id: id,
           friendId: friendId,
           friend: friend,
           friend2Id: friend2Id,
           friend2: friend2,
+          areFriends: areFriends,
         );
 
   /// Returns a shallow copy of this [Friends]
@@ -158,6 +168,7 @@ class _FriendsImpl extends Friends {
     Object? friend = _Undefined,
     int? friend2Id,
     Object? friend2 = _Undefined,
+    bool? areFriends,
   }) {
     return Friends(
       id: id is int? ? id : this.id,
@@ -166,6 +177,7 @@ class _FriendsImpl extends Friends {
       friend2Id: friend2Id ?? this.friend2Id,
       friend2:
           friend2 is _i2.Supermembers? ? friend2 : this.friend2?.copyWith(),
+      areFriends: areFriends ?? this.areFriends,
     );
   }
 }
@@ -180,6 +192,10 @@ class FriendsTable extends _i1.Table {
       'friend2Id',
       this,
     );
+    areFriends = _i1.ColumnBool(
+      'areFriends',
+      this,
+    );
   }
 
   late final _i1.ColumnInt friendId;
@@ -189,6 +205,8 @@ class FriendsTable extends _i1.Table {
   late final _i1.ColumnInt friend2Id;
 
   _i2.SupermembersTable? _friend2;
+
+  late final _i1.ColumnBool areFriends;
 
   _i2.SupermembersTable get friend {
     if (_friend != null) return _friend!;
@@ -221,6 +239,7 @@ class FriendsTable extends _i1.Table {
         id,
         friendId,
         friend2Id,
+        areFriends,
       ];
 
   @override
