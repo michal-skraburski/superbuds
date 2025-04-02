@@ -4,6 +4,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
+import 'package:logger/logger.dart';
 import 'package:superbuds_flutter/main.dart';
 
 class CarouselPage extends StatefulWidget {
@@ -62,7 +63,16 @@ class _CarouselPageState extends State<CarouselPage> {
   PlayerState? currentPlayerState;
   bool _isLoading = true; // Add loading flag
   String _errorMessage = ''; // Add error message
-
+  final Logger _logger = Logger(
+    //filter: CustomLogFilter(), // custom logfilter can be used to have logs in release mode
+    printer: PrettyPrinter(
+      methodCount: 2, // number of method calls to be displayed
+      errorMethodCount: 8, // number of method calls if stacktrace is provided
+      lineLength: 120, // width of the output
+      colors: true, // Colorful log messages
+      printEmojis: true, // Print an emoji for each log message
+    ),
+  );
 
   @override
   void initState() {
@@ -70,6 +80,7 @@ class _CarouselPageState extends State<CarouselPage> {
     if (widget.isConnected) {
       songToDatabase();
       _fetchRecentlyListened(); // Call the async function
+      _logger.i("Yo we returned");
     } else {
       _isLoading = false;
     }
@@ -116,6 +127,7 @@ class _CarouselPageState extends State<CarouselPage> {
             'timestamp': item.timestamp,
           };
         }).toList();
+        _logger.i("Got data! length: ${fetchedSongs.length}");
         _isLoading = false;
       });
     } catch (e, stacktrace) { // Capture stack trace
