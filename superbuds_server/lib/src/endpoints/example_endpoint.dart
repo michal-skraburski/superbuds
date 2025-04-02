@@ -197,7 +197,6 @@ class ExampleEndpoint extends pod.Endpoint {
       userId: user[0].id!,
       user: user[0],
       artist: artist, // This is broken atm
-      genre: genre,
       timestamp: timestamp,
     );
 

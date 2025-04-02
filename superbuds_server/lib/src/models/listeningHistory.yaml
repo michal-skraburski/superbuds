@@ -6,5 +6,4 @@ fields:
   username: String
   songname: String
   artist: String
-  genre: String
   timestamp: DateTime

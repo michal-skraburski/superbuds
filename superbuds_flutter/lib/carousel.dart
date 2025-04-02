@@ -117,8 +117,9 @@ class _CarouselPageState extends State<CarouselPage> {
 
   Future<void> _fetchRecentlyListened() async {
     try {
-      final recentlyListenedSongsList = await client.example.getRecentlyListenedSongs(widget.username);
-
+      final username = widget.username ;
+      final recentlyListenedSongsList = await client.example.getRecentlyListenedSongs((username));
+      _logger.i("username pre: $username");
       setState(() {
         fetchedSongs = recentlyListenedSongsList.map((item) {
           return {
@@ -127,7 +128,7 @@ class _CarouselPageState extends State<CarouselPage> {
             'timestamp': item.timestamp,
           };
         }).toList();
-        _logger.i("Got data! length: ${fetchedSongs.length}");
+        _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
         _isLoading = false;
       });
     } catch (e, stacktrace) { // Capture stack trace
