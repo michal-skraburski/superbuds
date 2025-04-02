@@ -188,7 +188,9 @@ class _CarouselPageState extends State<CarouselPage> {
           return {
             'title': item.songname,
             'artist': item.artist,
-            'timestamp': item.timestamp
+            'timestamp': item.timestamp,
+            'username': item.username,
+            'imageUri': item.imageUri,
           };
         }).toList();
         _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
@@ -249,7 +251,7 @@ class _CarouselPageState extends State<CarouselPage> {
               child: Column(
                 children: [
                   Text(
-                    "Ryan is Listening to ",
+                    song['username'] + " is listening to",
                     style: const TextStyle(
                       fontSize: 18,
                       color: Colors.white60,
