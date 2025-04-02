@@ -100,6 +100,9 @@ void withServerpod(
 class TestEndpoints {
   late final _ExampleEndpoint example;
 }
+class TestEndpoints {
+  late final _ExampleEndpoint example;
+}
 
 class _InternalTestEndpoints extends TestEndpoints
     implements _i1.InternalTestEndpoints {

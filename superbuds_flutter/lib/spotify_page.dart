@@ -10,6 +10,7 @@ import 'package:spotify_sdk/models/player_context.dart';
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/spotify_sdk.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:superbuds_flutter/main.dart';
 
 import 'carousel.dart';
 import 'widgets/sized_icon_button.dart';
@@ -27,6 +28,7 @@ class SpotifyWidgetHome extends StatefulWidget {
 class HomeState extends State<SpotifyWidgetHome> {
   bool _loading = false;
   bool _connected = false;
+  bool _usernameset = false;
 
   final Logger _logger = Logger(
     //filter: CustomLogFilter(), // custom logfilter can be used to have logs in release mode
@@ -406,6 +408,7 @@ class HomeState extends State<SpotifyWidgetHome> {
                     context,
                     MaterialPageRoute(
                       builder: (context) => CarouselPage(
+                        username: 'Testing',
                         isConnected: _connected,
                         playerStateStream: SpotifySdk.subscribePlayerState(),
                       ),
@@ -701,6 +704,7 @@ class HomeState extends State<SpotifyWidgetHome> {
     }
   }
 
+
   Future<void> skipNext() async {
     try {
       await SpotifySdk.skipNext();
@@ -766,4 +770,5 @@ class HomeState extends State<SpotifyWidgetHome> {
     var text = message ?? '';
     _logger.i('$code$text');
   }
+
 }

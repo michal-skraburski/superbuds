@@ -205,6 +205,23 @@ class ExampleEndpoint extends pod.Endpoint {
     return "RecentlyListenedEntry Successfully Added";
   }
 
+  Future<List<ListeningHistory>> getRecentlyListenedSongs(pod.Session session, String username) async {
+    final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
+    if (user.isEmpty) {
+      print("Could not find userID for: $username");
+      return [];
+    }
+
+    final recentlyListenedSongs = await ListeningHistory.db.find(
+      session,
+      where: (t) => t.userId.equals(user[0].id!),
+      limit: 20,
+    );
+
+    print("Successfully retrieved recently listened songs for user: $username");
+    return recentlyListenedSongs;
+  }
+
 
 }
 

@@ -143,8 +143,14 @@ class Client extends _i1.ServerpodClientShared {
   }
 
   late final EndpointExample example;
+        ) {
+    example = EndpointExample(this);
+  }
+
+  late final EndpointExample example;
 
   @override
+  Map<String, _i1.EndpointRef> get endpointRefLookup => {'example': example};
   Map<String, _i1.EndpointRef> get endpointRefLookup => {'example': example};
 
   @override

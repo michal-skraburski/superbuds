@@ -16,6 +16,7 @@ import 'friends.dart' as _i4;
 import 'listeningHistory.dart' as _i5;
 import 'reactions.dart' as _i6;
 import 'supermembers.dart' as _i7;
+import 'package:superbuds_server/src/generated/listeningHistory.dart' as _i8;
 export 'example.dart';
 export 'friends.dart';
 export 'listeningHistory.dart';
