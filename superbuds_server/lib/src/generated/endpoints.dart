@@ -238,6 +238,25 @@ class Endpoints extends _i1.EndpointDispatch {
             params['timestamp'],
           ),
         ),
+        'getRecentlyListenedSongs': _i1.MethodConnector(
+          name: 'getRecentlyListenedSongs',
+          params: {
+            'username': _i1.ParameterDescription(
+              name: 'username',
+              type: _i1.getType<String>(),
+              nullable: false,
+            )
+          },
+          call: (
+            _i1.Session session,
+            Map<String, dynamic> params,
+          ) async =>
+              (endpoints['example'] as _i2.ExampleEndpoint)
+                  .getRecentlyListenedSongs(
+            session,
+            params['username'],
+          ),
+        ),
       },
     );
   }

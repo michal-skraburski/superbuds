@@ -58,7 +58,10 @@ class ButtonWithText extends StatelessWidget {
 
 class _CarouselPageState extends State<CarouselPage> {
   List<Map<String, dynamic>> recentlyListenedSongs = [];
+  List<Map<String, dynamic>> fetchedSongs = [];
   PlayerState? currentPlayerState;
+  bool _isLoading = true; // Add loading flag
+  String _errorMessage = ''; // Add error message
 
 
   @override
@@ -66,6 +69,9 @@ class _CarouselPageState extends State<CarouselPage> {
     super.initState();
     if (widget.isConnected) {
       songToDatabase();
+      _fetchRecentlyListened(); // Call the async function
+    } else {
+      _isLoading = false;
     }
   }
 
@@ -96,6 +102,30 @@ class _CarouselPageState extends State<CarouselPage> {
         //client.example.addRecentlyListenedEntry('Testing', (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), '', DateTime.timestamp());
       }
     });
+  }
+
+  Future<void> _fetchRecentlyListened() async {
+    try {
+      final recentlyListenedSongsList = await client.example.getRecentlyListenedSongs(widget.username);
+
+      setState(() {
+        fetchedSongs = recentlyListenedSongsList.map((item) {
+          return {
+            'title': item.songname,
+            'artist': item.artist,
+            'timestamp': item.timestamp,
+          };
+        }).toList();
+        _isLoading = false;
+      });
+    } catch (e, stacktrace) { // Capture stack trace
+      print('Error fetching recently listened songs: $e');
+      print('Stack trace: $stacktrace'); // Print stack trace
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Failed to load songs.';
+      });
+    }
   }
 
   Widget _buildAlbumArt(ImageUri? imageUri) {
@@ -158,9 +188,12 @@ class _CarouselPageState extends State<CarouselPage> {
           backgroundColor: const Color(0xFF06D6A0)
       ),
       body: Center(
-
         child: widget.isConnected
-            ? recentlyListenedSongs.isNotEmpty
+            ? _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : _errorMessage.isNotEmpty
+            ? Center(child: Text(_errorMessage)) // Display error
+            : fetchedSongs.isNotEmpty
             ? CarouselSlider(
           options: CarouselOptions(
             height: MediaQuery.of(context).size.height * 0.9,
@@ -171,7 +204,7 @@ class _CarouselPageState extends State<CarouselPage> {
             scrollDirection: Axis.vertical,
             viewportFraction: 0.68,
           ),
-          items: recentlyListenedSongs.map((song) {
+          items: fetchedSongs.map((song) {
             return Container(
               width: MediaQuery.of(context).size.width * 0.9,
               margin: const EdgeInsets.symmetric(vertical: 8.0),
@@ -227,10 +260,17 @@ class _CarouselPageState extends State<CarouselPage> {
                           maxLines: 4,
                           overflow: TextOverflow.ellipsis,
                         ),
-
+                        Text(
+                          song['timestamp'].toString(),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            color: Colors.white60,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ],
                     ),
-
                   ),
                   ClipRect(
                     child: SizedBox(
@@ -242,7 +282,6 @@ class _CarouselPageState extends State<CarouselPage> {
                           color: const Color(0xFF048A81),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        //color: const Color(0xFF048A81),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
@@ -257,7 +296,8 @@ class _CarouselPageState extends State<CarouselPage> {
                                 ),
                               ),
                               onPressed: () {},
-                              child: const Text('😀'),),
+                              child: const Text('😀'),
+                            ),
                             TextButton(
                               style: TextButton.styleFrom(
                                 textStyle: TextStyle(
@@ -269,7 +309,8 @@ class _CarouselPageState extends State<CarouselPage> {
                                 ),
                               ),
                               onPressed: () {},
-                              child: const Text('❤️'),),
+                              child: const Text('❤️'),
+                            ),
                             TextButton(
                               style: TextButton.styleFrom(
                                 foregroundColor: Colors.white,
