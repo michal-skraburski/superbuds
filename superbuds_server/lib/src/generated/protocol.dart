@@ -378,6 +378,11 @@ class Protocol extends _i1.SerializationManagerServer {
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
+    if (t == List<_i8.ListeningHistory>) {
+      return (data as List)
+          .map((e) => deserialize<_i8.ListeningHistory>(e))
+          .toList() as T;
+    }
     try {
       return _i2.Protocol().deserialize<T>(data, t);
     } on _i1.DeserializationTypeNotFoundException catch (_) {}

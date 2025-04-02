@@ -11,7 +11,6 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
 import '../endpoints/example_endpoint.dart' as _i2;
-import '../endpoints/example_endpoint.dart' as _i2;
 
 class Endpoints extends _i1.EndpointDispatch {
   @override
@@ -231,6 +230,25 @@ class Endpoints extends _i1.EndpointDispatch {
             params['songname'],
             params['artist'],
             params['timestamp'],
+          ),
+        ),
+        'getRecentlyListenedSongs': _i1.MethodConnector(
+          name: 'getRecentlyListenedSongs',
+          params: {
+            'username': _i1.ParameterDescription(
+              name: 'username',
+              type: _i1.getType<String>(),
+              nullable: false,
+            )
+          },
+          call: (
+            _i1.Session session,
+            Map<String, dynamic> params,
+          ) async =>
+              (endpoints['example'] as _i2.ExampleEndpoint)
+                  .getRecentlyListenedSongs(
+            session,
+            params['username'],
           ),
         ),
       },

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:logger/logger.dart';
 import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
@@ -102,7 +103,7 @@ class _CarouselPageState extends State<CarouselPage> {
         if (existingIndex == -1) {
           setState(() {
             recentlyListenedSongs.insert(0, currentTrack);
-            client.example.addRecentlyListenedEntry('Testing', (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), '', DateTime.timestamp());
+            client.example.addRecentlyListenedEntry('Testing', (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), DateTime.timestamp());
             if (recentlyListenedSongs.length > 10) {
               recentlyListenedSongs.removeLast();
             }
@@ -173,7 +174,31 @@ class _CarouselPageState extends State<CarouselPage> {
     );
   }
 
-
+  Future<void> _fetchRecentlyListened() async {
+    try {
+      final username = widget.username ;
+      final recentlyListenedSongsList = await client.example.getRecentlyListenedSongs((username));
+      _logger.i("username pre: $username");
+      setState(() {
+        fetchedSongs = recentlyListenedSongsList.map((item) {
+          return {
+            'title': item.songname,
+            'artist': item.artist,
+            'timestamp': item.timestamp,
+          };
+        }).toList();
+        _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
+        _isLoading = false;
+      });
+    } catch (e, stacktrace) { // Capture stack trace
+      print('Error fetching recently listened songs: $e');
+      print('Stack trace: $stacktrace'); // Print stack trace
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Failed to load songs.';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
