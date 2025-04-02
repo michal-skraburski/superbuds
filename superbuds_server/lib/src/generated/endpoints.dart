@@ -46,8 +46,26 @@ class Endpoints extends _i1.EndpointDispatch {
             params['name'],
           ),
         ),
-        'getFriends': _i1.MethodConnector(
-          name: 'getFriends',
+        'getFriendsByUser': _i1.MethodConnector(
+          name: 'getFriendsByUser',
+          params: {
+            'user': _i1.ParameterDescription(
+              name: 'user',
+              type: _i1.getType<_i3.Supermembers>(),
+              nullable: false,
+            )
+          },
+          call: (
+            _i1.Session session,
+            Map<String, dynamic> params,
+          ) async =>
+              (endpoints['example'] as _i2.ExampleEndpoint).getFriendsByUser(
+            session,
+            params['user'],
+          ),
+        ),
+        'getFriendsByUsername': _i1.MethodConnector(
+          name: 'getFriendsByUsername',
           params: {
             'username': _i1.ParameterDescription(
               name: 'username',
@@ -59,7 +77,8 @@ class Endpoints extends _i1.EndpointDispatch {
             _i1.Session session,
             Map<String, dynamic> params,
           ) async =>
-              (endpoints['example'] as _i2.ExampleEndpoint).getFriends(
+              (endpoints['example'] as _i2.ExampleEndpoint)
+                  .getFriendsByUsername(
             session,
             params['username'],
           ),

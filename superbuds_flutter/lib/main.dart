@@ -12,8 +12,14 @@ Client client =
 
 void main() async {
   await dotenv.load(fileName: '.env');
-  final res = await client.example.addUser('Testing', 'testspotify', 'pass');
-  print(res);
+  final res = client.example.addUser('Testing', 'testspotify', 'pass');
+  res.then((value) {
+    print("success adding user");
+
+  }).catchError((error) {
+    print("error adding user");
+  }
+  );
   runApp(const MyApp());
 }
 

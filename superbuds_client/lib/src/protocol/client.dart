@@ -11,10 +11,9 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'dart:async' as _i2;
-import 'package:dartz/dartz.dart' as _i3;
-import 'package:superbuds_client/src/protocol/supermembers.dart' as _i4;
-import 'package:superbuds_client/src/protocol/listeningHistory.dart' as _i5;
-import 'protocol.dart' as _i6;
+import 'package:superbuds_client/src/protocol/supermembers.dart' as _i3;
+import 'package:superbuds_client/src/protocol/listeningHistory.dart' as _i4;
+import 'protocol.dart' as _i5;
 
 /// {@category Endpoint}
 class EndpointExample extends _i1.EndpointRef {
@@ -29,18 +28,25 @@ class EndpointExample extends _i1.EndpointRef {
         {'name': name},
       );
 
-  _i2.Future<List<String>> getFriends(String username) =>
-      caller.callServerEndpoint<List<String>>(
+  _i2.Future<List<_i3.Supermembers>> getFriendsByUser(_i3.Supermembers user) =>
+      caller.callServerEndpoint<List<_i3.Supermembers>>(
         'example',
-        'getFriends',
+        'getFriendsByUser',
+        {'user': user},
+      );
+
+  _i2.Future<List<_i3.Supermembers>> getFriendsByUsername(String username) =>
+      caller.callServerEndpoint<List<_i3.Supermembers>>(
+        'example',
+        'getFriendsByUsername',
         {'username': username},
       );
 
-  _i2.Future<_i3.Either<bool, String>> addFriendReq(
-    _i4.Supermembers username,
-    _i4.Supermembers newFriend,
+  _i2.Future<void> addFriendReq(
+    _i3.Supermembers username,
+    _i3.Supermembers newFriend,
   ) =>
-      caller.callServerEndpoint<_i3.Either<bool, String>>(
+      caller.callServerEndpoint<void>(
         'example',
         'addFriendReq',
         {
@@ -49,11 +55,11 @@ class EndpointExample extends _i1.EndpointRef {
         },
       );
 
-  _i2.Future<_i3.Either<bool, String>> acceptFriendReq(
-    _i4.Supermembers username,
-    _i4.Supermembers newFriend,
+  _i2.Future<void> acceptFriendReq(
+    _i3.Supermembers username,
+    _i3.Supermembers newFriend,
   ) =>
-      caller.callServerEndpoint<_i3.Either<bool, String>>(
+      caller.callServerEndpoint<void>(
         'example',
         'acceptFriendReq',
         {
@@ -62,11 +68,11 @@ class EndpointExample extends _i1.EndpointRef {
         },
       );
 
-  _i2.Future<String> addFriend(
+  _i2.Future<void> addFriend(
     String username,
     String newFriend,
   ) =>
-      caller.callServerEndpoint<String>(
+      caller.callServerEndpoint<void>(
         'example',
         'addFriend',
         {
@@ -75,11 +81,11 @@ class EndpointExample extends _i1.EndpointRef {
         },
       );
 
-  _i2.Future<String> removeFriend(
+  _i2.Future<void> removeFriend(
     String username1,
     String username2,
   ) =>
-      caller.callServerEndpoint<String>(
+      caller.callServerEndpoint<void>(
         'example',
         'removeFriend',
         {
@@ -88,12 +94,12 @@ class EndpointExample extends _i1.EndpointRef {
         },
       );
 
-  _i2.Future<String> addUser(
+  _i2.Future<void> addUser(
     String username,
     String spotifyuserid,
     String password,
   ) =>
-      caller.callServerEndpoint<String>(
+      caller.callServerEndpoint<void>(
         'example',
         'addUser',
         {
@@ -110,28 +116,27 @@ class EndpointExample extends _i1.EndpointRef {
         {'username': username},
       );
 
-  _i2.Future<String> getUser(String username) =>
-      caller.callServerEndpoint<String>(
+  _i2.Future<bool> getUser(String username) => caller.callServerEndpoint<bool>(
         'example',
         'getUser',
         {'username': username},
       );
 
-  _i2.Future<String> removeUser(String username) =>
-      caller.callServerEndpoint<String>(
+  _i2.Future<bool> removeUser(String username) =>
+      caller.callServerEndpoint<bool>(
         'example',
         'removeUser',
         {'username': username},
       );
 
-  _i2.Future<String> addRecentlyListenedEntry(
+  _i2.Future<bool> addRecentlyListenedEntry(
     String username,
     String songname,
     String artist,
     DateTime timestamp,
     String imageUri,
   ) =>
-      caller.callServerEndpoint<String>(
+      caller.callServerEndpoint<bool>(
         'example',
         'addRecentlyListenedEntry',
         {
@@ -143,16 +148,16 @@ class EndpointExample extends _i1.EndpointRef {
         },
       );
 
-  _i2.Future<_i3.Option<_i4.Supermembers>> getUserByUsername(String username) =>
-      caller.callServerEndpoint<_i3.Option<_i4.Supermembers>>(
+  _i2.Future<_i3.Supermembers> getUserByUsername(String username) =>
+      caller.callServerEndpoint<_i3.Supermembers>(
         'example',
         'getUserByUsername',
         {'username': username},
       );
 
   _i2.Future<bool> areFriends(
-    _i4.Supermembers a,
-    _i4.Supermembers b,
+    _i3.Supermembers a,
+    _i3.Supermembers b,
   ) =>
       caller.callServerEndpoint<bool>(
         'example',
@@ -163,9 +168,9 @@ class EndpointExample extends _i1.EndpointRef {
         },
       );
 
-  _i2.Future<List<_i5.ListeningHistory>> getRecentlyListenedSongs(
+  _i2.Future<List<_i4.ListeningHistory>> getRecentlyListenedSongs(
           String username) =>
-      caller.callServerEndpoint<List<_i5.ListeningHistory>>(
+      caller.callServerEndpoint<List<_i4.ListeningHistory>>(
         'example',
         'getRecentlyListenedSongs',
         {'username': username},
@@ -188,7 +193,7 @@ class Client extends _i1.ServerpodClientShared {
     bool? disconnectStreamsOnLostInternetConnection,
   }) : super(
           host,
-          _i6.Protocol(),
+          _i5.Protocol(),
           securityContext: securityContext,
           authenticationKeyManager: authenticationKeyManager,
           streamingConnectionTimeout: streamingConnectionTimeout,

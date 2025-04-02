@@ -14,9 +14,8 @@
 import 'package:serverpod_test/serverpod_test.dart' as _i1;
 import 'package:serverpod/serverpod.dart' as _i2;
 import 'dart:async' as _i3;
-import 'package:dartz/dartz.dart' as _i4;
-import 'package:superbuds_server/src/generated/supermembers.dart' as _i5;
-import 'package:superbuds_server/src/generated/listeningHistory.dart' as _i6;
+import 'package:superbuds_server/src/generated/supermembers.dart' as _i4;
+import 'package:superbuds_server/src/generated/listeningHistory.dart' as _i5;
 import 'package:superbuds_server/src/generated/protocol.dart';
 import 'package:superbuds_server/src/generated/endpoints.dart';
 export 'package:serverpod_test/serverpod_test_public_exports.dart';
@@ -157,28 +156,28 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<List<String>> getFriends(
+  _i3.Future<List<_i4.Supermembers>> getFriendsByUser(
     _i1.TestSessionBuilder sessionBuilder,
-    String username,
+    _i4.Supermembers user,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
         endpoint: 'example',
-        method: 'getFriends',
+        method: 'getFriendsByUser',
       );
       try {
         var _localCallContext = await _endpointDispatch.getMethodCallContext(
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'example',
-          methodName: 'getFriends',
-          parameters: _i1.testObjectToJson({'username': username}),
+          methodName: 'getFriendsByUser',
+          parameters: _i1.testObjectToJson({'user': user}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<List<String>>);
+        ) as _i3.Future<List<_i4.Supermembers>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -186,10 +185,39 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<_i4.Either<bool, String>> addFriendReq(
+  _i3.Future<List<_i4.Supermembers>> getFriendsByUsername(
     _i1.TestSessionBuilder sessionBuilder,
-    _i5.Supermembers username,
-    _i5.Supermembers newFriend,
+    String username,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'example',
+        method: 'getFriendsByUsername',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'example',
+          methodName: 'getFriendsByUsername',
+          parameters: _i1.testObjectToJson({'username': username}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _i3.Future<List<_i4.Supermembers>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<void> addFriendReq(
+    _i1.TestSessionBuilder sessionBuilder,
+    _i4.Supermembers username,
+    _i4.Supermembers newFriend,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -211,7 +239,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<_i4.Either<bool, String>>);
+        ) as _i3.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -219,10 +247,10 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<_i4.Either<bool, String>> acceptFriendReq(
+  _i3.Future<void> acceptFriendReq(
     _i1.TestSessionBuilder sessionBuilder,
-    _i5.Supermembers username,
-    _i5.Supermembers newFriend,
+    _i4.Supermembers username,
+    _i4.Supermembers newFriend,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -244,7 +272,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<_i4.Either<bool, String>>);
+        ) as _i3.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -252,7 +280,7 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<String> addFriend(
+  _i3.Future<void> addFriend(
     _i1.TestSessionBuilder sessionBuilder,
     String username,
     String newFriend,
@@ -277,7 +305,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<String>);
+        ) as _i3.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -285,7 +313,7 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<String> removeFriend(
+  _i3.Future<void> removeFriend(
     _i1.TestSessionBuilder sessionBuilder,
     String username1,
     String username2,
@@ -310,7 +338,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<String>);
+        ) as _i3.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -318,7 +346,7 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<String> addUser(
+  _i3.Future<void> addUser(
     _i1.TestSessionBuilder sessionBuilder,
     String username,
     String spotifyuserid,
@@ -345,7 +373,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<String>);
+        ) as _i3.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -382,7 +410,7 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<String> getUser(
+  _i3.Future<bool> getUser(
     _i1.TestSessionBuilder sessionBuilder,
     String username,
   ) async {
@@ -403,7 +431,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<String>);
+        ) as _i3.Future<bool>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -411,7 +439,7 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<String> removeUser(
+  _i3.Future<bool> removeUser(
     _i1.TestSessionBuilder sessionBuilder,
     String username,
   ) async {
@@ -432,7 +460,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<String>);
+        ) as _i3.Future<bool>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -440,7 +468,7 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<String> addRecentlyListenedEntry(
+  _i3.Future<bool> addRecentlyListenedEntry(
     _i1.TestSessionBuilder sessionBuilder,
     String username,
     String songname,
@@ -471,7 +499,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<String>);
+        ) as _i3.Future<bool>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -479,7 +507,7 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<_i4.Option<_i5.Supermembers>> getUserByUsername(
+  _i3.Future<_i4.Supermembers> getUserByUsername(
     _i1.TestSessionBuilder sessionBuilder,
     String username,
   ) async {
@@ -500,7 +528,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<_i4.Option<_i5.Supermembers>>);
+        ) as _i3.Future<_i4.Supermembers>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -510,8 +538,8 @@ class _ExampleEndpoint {
 
   _i3.Future<bool> areFriends(
     _i1.TestSessionBuilder sessionBuilder,
-    _i5.Supermembers a,
-    _i5.Supermembers b,
+    _i4.Supermembers a,
+    _i4.Supermembers b,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -541,7 +569,7 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<List<_i6.ListeningHistory>> getRecentlyListenedSongs(
+  _i3.Future<List<_i5.ListeningHistory>> getRecentlyListenedSongs(
     _i1.TestSessionBuilder sessionBuilder,
     String username,
   ) async {
@@ -562,7 +590,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<List<_i6.ListeningHistory>>);
+        ) as _i3.Future<List<_i5.ListeningHistory>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

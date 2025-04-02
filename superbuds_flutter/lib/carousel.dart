@@ -5,6 +5,7 @@ import 'package:logger/logger.dart';
 import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
+import 'package:intl/intl.dart';
 
 import 'main.dart';
 
@@ -206,6 +207,29 @@ class _CarouselPageState extends State<CarouselPage> {
     }
   }
 
+  String formatTimestamp(DateTime timestamp) {
+    final currentTime = DateTime.now();
+    final today = DateTime(currentTime.year, currentTime.month, currentTime.day);
+    final yesterday = DateTime(currentTime.year, currentTime.month, currentTime.day - 1);
+    final date = DateTime(timestamp.year, timestamp.month, timestamp.day);
+
+    String when;
+
+    if (date == today) {
+      // If it is Todays Date, show {Today}
+      when = 'Today';
+    } else if (date == yesterday) {
+      // If the date is yesterdays date, show {Yesterday}
+      when = 'Yesterday';
+    } else {
+      // Otherwise show the date in "MMM d" format e.g. {Mar 31, 2025 at 20:34}
+      when = DateFormat.yMMMd().format(timestamp);
+    }
+
+    final time = DateFormat.Hm().format(timestamp);
+    return '$when at $time';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -288,7 +312,7 @@ class _CarouselPageState extends State<CarouselPage> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          song['timestamp'].toString(),
+                          formatTimestamp(song['timestamp'] as DateTime),
                           style: const TextStyle(
                             fontSize: 18,
                             color: Colors.white60,

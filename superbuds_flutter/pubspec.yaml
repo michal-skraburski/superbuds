@@ -24,6 +24,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  intl: ^0.18.0
   serverpod_flutter: 2.4.0
   superbuds_client:
     path: ../superbuds_client
