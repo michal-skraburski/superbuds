@@ -67,6 +67,7 @@ class _AddFriendState extends State<AddFriend> {
                 )),
           )),
           TextField(
+            controller: controller,
             decoration: InputDecoration(
               hintText: 'Enter username...',
               filled: true,
@@ -78,14 +79,14 @@ class _AddFriendState extends State<AddFriend> {
             width: 100.0,
             child: FloatingActionButton(
                 onPressed: () {
-                  client.example.addFriendReq(widget.user.username, controller.text).then((success) {
+                  client.example.addFriend(widget.user.username, controller.text).then((success) {
                     if (!mounted) return;
                     showDialog(
                         context: context,
                         builder: (context) {
                           return AlertDialog(
                             content: Text(
-                              "Friend request sent!",
+                              "Friend Added",
                               style: TextStyle(fontSize: 20),),
                           );
                         });
