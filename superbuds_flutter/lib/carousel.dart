@@ -182,24 +182,28 @@ class _CarouselPageState extends State<CarouselPage> {
   }
 
   Widget _buildReactionsOverlay(List<String> reactions) {
+    final screenSize = MediaQuery.of(context).size;
+    final emojiSize = screenSize.width * 0.055; // Responsive emoji size
+    final containerPadding = screenSize.width * 0.02;
+
     return Positioned.fill(
       child: Padding(
-        padding: const EdgeInsets.all(10.0),
+        padding: EdgeInsets.all(containerPadding),
         child: Align(
           alignment: Alignment.topRight,
           child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: screenSize.width * 0.015,
+            runSpacing: screenSize.width * 0.015,
             children: reactions.map((emoji) {
               return Container(
-                padding: const EdgeInsets.all(5),
+                padding: EdgeInsets.all(containerPadding),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.6),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(screenSize.width * 0.05),
                 ),
                 child: Text(
                   emoji,
-                  style: const TextStyle(fontSize: 22),
+                  style: TextStyle(fontSize: emojiSize),
                 ),
               );
             }).toList(),
@@ -211,19 +215,28 @@ class _CarouselPageState extends State<CarouselPage> {
 
   Widget buildPlaceholderAlbumArt(
       {bool showLoading = false, bool showError = false}) {
+    final screenSize = MediaQuery.of(context).size;
+    final placeholderSize = screenSize.width * 0.25; // 25% of screen width
+    final iconSize = screenSize.width * 0.1;
+
     return Container(
-      width: 100,
-      height: 100,
+      width: placeholderSize,
+      height: placeholderSize,
       decoration: BoxDecoration(
         color: Colors.grey[800],
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(screenSize.width * 0.02),
       ),
       child: Center(
         child: showLoading
-            ? const CircularProgressIndicator()
+            ? SizedBox(
+                width: iconSize,
+                height: iconSize,
+                child: const CircularProgressIndicator(),
+              )
             : Icon(
                 showError ? Icons.broken_image : Icons.music_note,
                 color: Colors.white,
+                size: iconSize,
               ),
       ),
     );
