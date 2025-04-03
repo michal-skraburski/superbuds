@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:superbuds_client/superbuds_client.dart';
@@ -98,8 +96,8 @@ class _AddFriendState extends State<AddFriend> {
                         builder: (context) {
                           return AlertDialog(
                             content: Text(
-                              "Error: $handleError",
-                              style: TextStyle(fontSize: 20),),
+                                (handleError as ResultException).message,
+                                style: TextStyle(fontSize: 20),),
                           );
                         });
                   });

@@ -6,6 +6,7 @@ import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
 import 'package:intl/intl.dart';
+import 'package:superbuds_client/superbuds_client.dart';
 
 import 'main.dart';
 
@@ -105,7 +106,7 @@ class _CarouselPageState extends State<CarouselPage> {
           setState(() {
             recentlyListenedSongs.insert(0, currentTrack);
             client.example.addRecentlyListenedEntry('Testing', (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), DateTime.timestamp(), (playerState.track?.imageUri.raw).toString()).catchError((e) {;
-              print("Error sending song to database: $e");
+              print("Error sending song to database: ${(e as ResultException).message}");
             });
             if (recentlyListenedSongs.length > 10) {
               recentlyListenedSongs.removeLast();
