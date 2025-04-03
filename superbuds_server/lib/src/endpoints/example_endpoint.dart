@@ -1,3 +1,4 @@
+import 'dart:ffi';
 import 'dart:math';
 
 import 'package:serverpod/serverpod.dart' as pod;
@@ -375,6 +376,29 @@ class ExampleEndpoint extends pod.Endpoint {
     return recentlyListenedSongs;
   }
 
+  Future<bool> addReaction(pod.Session session, String reaction, String reactor, int listenID, DateTime timestamp) async{
+    final user = await Supermembers.db.find(session, where: (t) => t.username.equals(reactor));
+      if (user.isEmpty) {
+        print("Could not find userID for: $reactor");
+        throw ResultException(message:"Could not find userID for: $reactor", errorType: ErrorType.CouldNotFindUser);
+      }
+    final row = Reaction(reactor: reactor, reaction: reaction, timestamp: timestamp, listenObjId: listenID);
+
+    var count = await Reaction.db.count(session, where: (t) => t.listenObjId.equals(listenID)&(t.reactor.equals(reactor)));
+    if(count > 0){
+        final getRow = await Reaction.db.find(session, where: (t)=> t.listenObjId.equals(listenID)&t.reactor.equals(reactor));
+        final rowU = Reaction(reactor: reactor, reaction: reaction, timestamp: timestamp, listenObjId: listenID, id: getRow.first.id);
+        Reaction.db.updateRow(session, rowU);
+    }else{
+        Reaction.db.insertRow(session, row);
+    }
+    return true;
+  }
+
+  Future<List<Reaction>> getReactions(pod.Session session, int listenID) async{
+    final reactions = await Reaction.db.find(session, where: (t)=>t.listenObjId.equals(listenID));
+    return reactions;
+  }
+
+
 }
-
-

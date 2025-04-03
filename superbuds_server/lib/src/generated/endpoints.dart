@@ -385,6 +385,60 @@ class Endpoints extends _i1.EndpointDispatch {
             params['username'],
           ),
         ),
+        'addReaction': _i1.MethodConnector(
+          name: 'addReaction',
+          params: {
+            'reaction': _i1.ParameterDescription(
+              name: 'reaction',
+              type: _i1.getType<String>(),
+              nullable: false,
+            ),
+            'reactor': _i1.ParameterDescription(
+              name: 'reactor',
+              type: _i1.getType<String>(),
+              nullable: false,
+            ),
+            'listenID': _i1.ParameterDescription(
+              name: 'listenID',
+              type: _i1.getType<int>(),
+              nullable: false,
+            ),
+            'timestamp': _i1.ParameterDescription(
+              name: 'timestamp',
+              type: _i1.getType<DateTime>(),
+              nullable: false,
+            ),
+          },
+          call: (
+            _i1.Session session,
+            Map<String, dynamic> params,
+          ) async =>
+              (endpoints['example'] as _i2.ExampleEndpoint).addReaction(
+            session,
+            params['reaction'],
+            params['reactor'],
+            params['listenID'],
+            params['timestamp'],
+          ),
+        ),
+        'getReactions': _i1.MethodConnector(
+          name: 'getReactions',
+          params: {
+            'listenID': _i1.ParameterDescription(
+              name: 'listenID',
+              type: _i1.getType<int>(),
+              nullable: false,
+            )
+          },
+          call: (
+            _i1.Session session,
+            Map<String, dynamic> params,
+          ) async =>
+              (endpoints['example'] as _i2.ExampleEndpoint).getReactions(
+            session,
+            params['listenID'],
+          ),
+        ),
       },
     );
   }

@@ -13,7 +13,8 @@ import 'package:serverpod_client/serverpod_client.dart' as _i1;
 import 'dart:async' as _i2;
 import 'package:superbuds_client/src/protocol/supermembers.dart' as _i3;
 import 'package:superbuds_client/src/protocol/listeningHistory.dart' as _i4;
-import 'protocol.dart' as _i5;
+import 'package:superbuds_client/src/protocol/reactions.dart' as _i5;
+import 'protocol.dart' as _i6;
 
 /// {@category Endpoint}
 class EndpointExample extends _i1.EndpointRef {
@@ -184,6 +185,30 @@ class EndpointExample extends _i1.EndpointRef {
         'getRecentlyListenedUserAndFriends',
         {'username': username},
       );
+
+  _i2.Future<bool> addReaction(
+    String reaction,
+    String reactor,
+    int listenID,
+    DateTime timestamp,
+  ) =>
+      caller.callServerEndpoint<bool>(
+        'example',
+        'addReaction',
+        {
+          'reaction': reaction,
+          'reactor': reactor,
+          'listenID': listenID,
+          'timestamp': timestamp,
+        },
+      );
+
+  _i2.Future<List<_i5.Reaction>> getReactions(int listenID) =>
+      caller.callServerEndpoint<List<_i5.Reaction>>(
+        'example',
+        'getReactions',
+        {'listenID': listenID},
+      );
 }
 
 class Client extends _i1.ServerpodClientShared {
@@ -202,7 +227,7 @@ class Client extends _i1.ServerpodClientShared {
     bool? disconnectStreamsOnLostInternetConnection,
   }) : super(
           host,
-          _i5.Protocol(),
+          _i6.Protocol(),
           securityContext: securityContext,
           authenticationKeyManager: authenticationKeyManager,
           streamingConnectionTimeout: streamingConnectionTimeout,

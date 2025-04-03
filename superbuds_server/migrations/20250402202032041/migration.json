@@ -1,0 +1,163 @@
+{
+  "actions": [
+    {
+      "type": "deleteTable",
+      "deleteTable": "friends"
+    },
+    {
+      "type": "createTable",
+      "createTable": {
+        "name": "friends",
+        "dartName": "Friends",
+        "module": "superbuds",
+        "schema": "public",
+        "columns": [
+          {
+            "name": "id",
+            "columnType": 6,
+            "isNullable": false,
+            "columnDefault": "nextval('friends_id_seq'::regclass)",
+            "dartType": "int?"
+          },
+          {
+            "name": "friendId",
+            "columnType": 6,
+            "isNullable": false,
+            "dartType": "int"
+          },
+          {
+            "name": "friend2Id",
+            "columnType": 6,
+            "isNullable": false,
+            "dartType": "int"
+          },
+          {
+            "name": "areFriends",
+            "columnType": 1,
+            "isNullable": false,
+            "dartType": "bool"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "constraintName": "friends_fk_0",
+            "columns": [
+              "friendId"
+            ],
+            "referenceTable": "supermembers",
+            "referenceTableSchema": "public",
+            "referenceColumns": [
+              "id"
+            ],
+            "onUpdate": 3,
+            "onDelete": 3
+          },
+          {
+            "constraintName": "friends_fk_1",
+            "columns": [
+              "friend2Id"
+            ],
+            "referenceTable": "supermembers",
+            "referenceTableSchema": "public",
+            "referenceColumns": [
+              "id"
+            ],
+            "onUpdate": 3,
+            "onDelete": 3
+          }
+        ],
+        "indexes": [
+          {
+            "indexName": "friends_pkey",
+            "elements": [
+              {
+                "type": 0,
+                "definition": "id"
+              }
+            ],
+            "type": "btree",
+            "isUnique": true,
+            "isPrimary": true
+          },
+          {
+            "indexName": "friend_unique_idx",
+            "elements": [
+              {
+                "type": 0,
+                "definition": "friendId"
+              },
+              {
+                "type": 0,
+                "definition": "friend2Id"
+              }
+            ],
+            "type": "btree",
+            "isUnique": true,
+            "isPrimary": false
+          },
+          {
+            "indexName": "friend2_unique_idx",
+            "elements": [
+              {
+                "type": 0,
+                "definition": "friend2Id"
+              },
+              {
+                "type": 0,
+                "definition": "friendId"
+              }
+            ],
+            "type": "btree",
+            "isUnique": true,
+            "isPrimary": false
+          }
+        ],
+        "managed": true
+      }
+    },
+    {
+      "type": "alterTable",
+      "alterTable": {
+        "name": "listeninghistory",
+        "schema": "public",
+        "addColumns": [
+          {
+            "name": "imageUri",
+            "columnType": 0,
+            "isNullable": true,
+            "dartType": "String?"
+          }
+        ],
+        "deleteColumns": [],
+        "modifyColumns": [],
+        "addIndexes": [],
+        "deleteIndexes": [],
+        "addForeignKeys": [],
+        "deleteForeignKeys": [],
+        "warnings": [
+          {
+            "type": "tableDropped",
+            "message": "One or more columns are added to table \"friends\" which cannot be added in a table migration. The complete table will be deleted and recreated.",
+            "table": "friends",
+            "columns": [
+              "areFriends"
+            ],
+            "destrucive": true
+          }
+        ]
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "type": "tableDropped",
+      "message": "One or more columns are added to table \"friends\" which cannot be added in a table migration. The complete table will be deleted and recreated.",
+      "table": "friends",
+      "columns": [
+        "areFriends"
+      ],
+      "destrucive": true
+    }
+  ],
+  "migrationApiVersion": 1
+}

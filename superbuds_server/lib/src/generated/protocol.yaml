@@ -15,3 +15,5 @@ example:
   - areFriends:
   - getRecentlyListenedSongs:
   - getRecentlyListenedUserAndFriends:
+  - addReaction:
+  - getReactions:

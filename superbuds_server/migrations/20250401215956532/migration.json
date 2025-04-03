@@ -1,0 +1,43 @@
+{
+  "actions": [
+    {
+      "type": "alterTable",
+      "alterTable": {
+        "name": "listeninghistory",
+        "schema": "public",
+        "addColumns": [],
+        "deleteColumns": [
+          "genre"
+        ],
+        "modifyColumns": [],
+        "addIndexes": [],
+        "deleteIndexes": [],
+        "addForeignKeys": [],
+        "deleteForeignKeys": [],
+        "warnings": [
+          {
+            "type": "columnDropped",
+            "message": "Column \"genre\" of table \"listeninghistory\" will be dropped.",
+            "table": "listeninghistory",
+            "columns": [
+              "genre"
+            ],
+            "destrucive": true
+          }
+        ]
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "type": "columnDropped",
+      "message": "Column \"genre\" of table \"listeninghistory\" will be dropped.",
+      "table": "listeninghistory",
+      "columns": [
+        "genre"
+      ],
+      "destrucive": true
+    }
+  ],
+  "migrationApiVersion": 1
+}

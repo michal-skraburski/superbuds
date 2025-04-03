@@ -20,6 +20,7 @@ import 'reactions.dart' as _i8;
 import 'supermembers.dart' as _i9;
 import 'package:superbuds_server/src/generated/supermembers.dart' as _i10;
 import 'package:superbuds_server/src/generated/listeningHistory.dart' as _i11;
+import 'package:superbuds_server/src/generated/reactions.dart' as _i12;
 export 'ErrorType.dart';
 export 'ResultException.dart';
 export 'example.dart';
@@ -294,7 +295,7 @@ class Protocol extends _i1.SerializationManagerServer {
             )
           ],
           type: 'btree',
-          isUnique: true,
+          isUnique: false,
           isPrimary: false,
         ),
       ],
@@ -413,6 +414,10 @@ class Protocol extends _i1.SerializationManagerServer {
       return (data as List)
           .map((e) => deserialize<_i11.ListeningHistory>(e))
           .toList() as T;
+    }
+    if (t == List<_i12.Reaction>) {
+      return (data as List).map((e) => deserialize<_i12.Reaction>(e)).toList()
+          as T;
     }
     try {
       return _i2.Protocol().deserialize<T>(data, t);

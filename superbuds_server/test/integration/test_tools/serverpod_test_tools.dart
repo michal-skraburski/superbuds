@@ -16,6 +16,7 @@ import 'package:serverpod/serverpod.dart' as _i2;
 import 'dart:async' as _i3;
 import 'package:superbuds_server/src/generated/supermembers.dart' as _i4;
 import 'package:superbuds_server/src/generated/listeningHistory.dart' as _i5;
+import 'package:superbuds_server/src/generated/reactions.dart' as _i6;
 import 'package:superbuds_server/src/generated/protocol.dart';
 import 'package:superbuds_server/src/generated/endpoints.dart';
 export 'package:serverpod_test/serverpod_test_public_exports.dart';
@@ -620,6 +621,72 @@ class _ExampleEndpoint {
           _localUniqueSession,
           _localCallContext.arguments,
         ) as _i3.Future<List<_i5.ListeningHistory>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<bool> addReaction(
+    _i1.TestSessionBuilder sessionBuilder,
+    String reaction,
+    String reactor,
+    int listenID,
+    DateTime timestamp,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'example',
+        method: 'addReaction',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'example',
+          methodName: 'addReaction',
+          parameters: _i1.testObjectToJson({
+            'reaction': reaction,
+            'reactor': reactor,
+            'listenID': listenID,
+            'timestamp': timestamp,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _i3.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _i3.Future<List<_i6.Reaction>> getReactions(
+    _i1.TestSessionBuilder sessionBuilder,
+    int listenID,
+  ) async {
+    return _i1.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
+        endpoint: 'example',
+        method: 'getReactions',
+      );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'example',
+          methodName: 'getReactions',
+          parameters: _i1.testObjectToJson({'listenID': listenID}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _i3.Future<List<_i6.Reaction>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

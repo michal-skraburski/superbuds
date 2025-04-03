@@ -19,6 +19,7 @@ import 'reactions.dart' as _i7;
 import 'supermembers.dart' as _i8;
 import 'package:superbuds_client/src/protocol/supermembers.dart' as _i9;
 import 'package:superbuds_client/src/protocol/listeningHistory.dart' as _i10;
+import 'package:superbuds_client/src/protocol/reactions.dart' as _i11;
 export 'ErrorType.dart';
 export 'ResultException.dart';
 export 'example.dart';
@@ -95,6 +96,10 @@ class Protocol extends _i1.SerializationManager {
       return (data as List)
           .map((e) => deserialize<_i10.ListeningHistory>(e))
           .toList() as T;
+    }
+    if (t == List<_i11.Reaction>) {
+      return (data as List).map((e) => deserialize<_i11.Reaction>(e)).toList()
+          as T;
     }
     return super.deserialize<T>(data, t);
   }
