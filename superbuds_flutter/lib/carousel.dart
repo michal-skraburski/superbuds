@@ -86,7 +86,7 @@ class _CarouselPageState extends State<CarouselPage> {
     super.initState();
     if (widget.isConnected) {
       songToDatabase();
-      fetchUserAndFriendsRecentOnly(); // Call the async function
+      fetchUserAndFriendsRecentOnly();
       _logger.i("Yo we returned");
     } else {
       _isLoading = false;
@@ -266,7 +266,7 @@ class _CarouselPageState extends State<CarouselPage> {
     } catch (e, stacktrace) {
       // Capture stack trace
       print('Error fetching recently listened songs: $e');
-      print('Stack trace: $stacktrace'); // Print stack trace
+      print('Stack trace: $stacktrace');
       setState(() {
         _isLoading = false;
         _errorMessage = 'Failed to load songs.';
