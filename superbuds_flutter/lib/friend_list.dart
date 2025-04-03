@@ -1,22 +1,58 @@
 import 'package:flutter/material.dart';
-import 'package:group_list_view/group_list_view.dart';
+import 'package:superbuds_client/superbuds_client.dart';
+import 'package:superbuds_flutter/main.dart';
 import 'add_friend.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 
 class FriendList extends StatefulWidget {
-  const FriendList({super.key});
+  final Supermembers user;
+  const FriendList({
+    super.key,
+    required this.user
+  });
 
   @override
   State<FriendList> createState() => _FriendListState();
 }
 
 class _FriendListState extends State<FriendList> {
-  Map<String, List> friends = {
-    'A': ["Albert", "Array"],
-    'B': ["BonBon", "Burbank"],
-    'Y': ["Yurgang"]
-  };
+  List<Supermembers> friendsDB = [];
+
+  void getFriendsFromDB() {
+    client.example.getFriendsByUser(widget.user)
+        .then((success) {
+      setState(() {
+        friendsDB = success;
+      });
+      return success;
+    })
+        .catchError((error) {
+      setState(() {
+        print("FRIENDS_LIST ERROR: Couldn't get friends list from database: $error");
+      });
+      throw error; // or return a default value if appropriate
+    });
+  }
+
+  // Test the list by adding some friends
+  Future<void> addFriendTest() async {
+    // client.example.addUser("Testing2", "300", "Yurrr123");
+    // client.example.addUser("Testing3", "400", "Yurrr456");
+    // client.example.addUser("Testing4", "500", "Yurrr789");
+    // client.example.addUser("Testing5", "600", "Yurrr101112");
+
+    client.example.addFriend(widget.user.username, "Testing2");
+    client.example.addFriend(widget.user.username, "Testing3");
+    client.example.addFriend(widget.user.username, "Testing4");
+    client.example.addFriend(widget.user.username, "Testing5");
+  }
+
+  @override void initState() {
+    addFriendTest();
+    getFriendsFromDB();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +79,7 @@ class _FriendListState extends State<FriendList> {
           IconButton(icon: Icon(Icons.person_add),
           onPressed: () {
             Navigator.push(context,
-                MaterialPageRoute(builder: (context) => AddFriend()),
+                MaterialPageRoute(builder: (context) => AddFriend(user: widget.user)),
             );
           })
         ],
@@ -52,31 +88,25 @@ class _FriendListState extends State<FriendList> {
       body: Container(
         padding: EdgeInsets.symmetric(horizontal: 20),
         child: Center(
-          child: GroupListView(
-            sectionsCount: friends.keys
-                .toList()
-                .length,
-            countOfItemInSection: (int section) {
-              return friends.values.toList()[section].length;
-            },
-            itemBuilder: (BuildContext context, IndexPath index) {
-              return Text(
-                friends.values.toList()[index.section][index.index],
-                style: TextStyle(color: Colors.white, fontSize: 18),
-              );
-            },
-            groupHeaderBuilder: (BuildContext context, int section) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 15, vertical: 8),
-                child: Text(
-                  friends.keys.toList()[section],
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                ),
-              );
-            },
-            separatorBuilder: (context, index) => SizedBox(height: 10),
-            sectionSeparatorBuilder: (context, section) => SizedBox(height: 10),
+          child: ListView.separated(
+              padding: const EdgeInsets.all(8),
+              itemBuilder: (BuildContext context, int index) {
+                return Container(
+                  height: 50,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10.0),
+                    color: Colors.white,
+                  ),
+                  child: Center(child: Text(
+                      friendsDB[index].username,
+                      style: GoogleFonts.kanit(
+                      fontSize: 30
+                  ),)
+                  ),
+                );
+              },
+              separatorBuilder: (BuildContext context, int index) => const Divider(),
+              itemCount: friendsDB.length
           ),
         ),
       ),

@@ -116,7 +116,8 @@ class EndpointExample extends _i1.EndpointRef {
         {'username': username},
       );
 
-  _i2.Future<bool> getUser(String username) => caller.callServerEndpoint<bool>(
+  _i2.Future<_i3.Supermembers> getUser(String username) =>
+      caller.callServerEndpoint<_i3.Supermembers>(
         'example',
         'getUser',
         {'username': username},

@@ -12,19 +12,27 @@ Client client =
 
 void main() async {
   await dotenv.load(fileName: '.env');
-  final res = client.example.addUser('Testing', 'testspotify', 'pass');
-  res.then((value) {
-    print("success adding user");
-
-  }).catchError((error) {
+  Supermembers user ;
+  try {
+    //await client.example.addUser('Testing', 'testspotify', 'pass');
+  } catch (e) {
     print("error adding user");
+    throw Exception(e); 
   }
-  );
-  runApp(const MyApp());
+  client.example.getUserByUsername('Testing').then((value) {
+      print("success getting user");
+      user = value;
+      runApp(MyApp(user: user));
+    }).catchError((error) {
+      print("error getting user");
+      throw Exception(error);
+    });
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final Supermembers user;
+
+  const MyApp({super.key, required this.user});
 
   @override
   Widget build(BuildContext context) {
@@ -33,15 +41,16 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: const MyHomePage(title: 'Serverpod Example'),
+      home: MyHomePage(title: 'Serverpod Example', user: user),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+  const MyHomePage({super.key, required this.title, required this.user});
 
   final String title;
+  final Supermembers user;
 
   @override
   MyHomePageState createState() => MyHomePageState();
@@ -64,6 +73,12 @@ class MyHomePageState extends State<MyHomePage> {
     ),
   );
 
+  @override
+  void initState() {
+    super.initState();
+    // This is where you would typically initialize your state.
+    // For example, you could fetch data from the server here.
+  }
   final _textEditingController = TextEditingController();
 
   // Calls the `hello` method of the `example` endpoint. Will set either the
@@ -121,7 +136,7 @@ class MyHomePageState extends State<MyHomePage> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => const SpotifyWidgetHome()));
+                          builder: (context) => SpotifyWidgetHome(user: widget.user)));
                 }),
           ],
         ),

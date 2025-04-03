@@ -1,8 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:superbuds_client/superbuds_client.dart';
+import 'main.dart';
 
 class AddFriend extends StatefulWidget {
-  const AddFriend({super.key});
+  final Supermembers user;
+  const AddFriend({
+    super.key,
+    required this.user
+  });
 
   @override
   State<AddFriend> createState() => _AddFriendState();
@@ -72,15 +80,29 @@ class _AddFriendState extends State<AddFriend> {
             width: 100.0,
             child: FloatingActionButton(
                 onPressed: () {
-                  showDialog(
-                      context: context,
-                      builder: (context) {
-                        return AlertDialog(
-                          content: Text(
+                  client.example.addFriendReq(widget.user.username, controller.text).then((success) {
+                    if (!mounted) return;
+                    showDialog(
+                        context: context,
+                        builder: (context) {
+                          return AlertDialog(
+                            content: Text(
                               "Friend request sent!",
                               style: TextStyle(fontSize: 20),),
-                        );
-                      });
+                          );
+                        });
+                  }).catchError((handleError) {
+                    if (!mounted) return;
+                    showDialog(
+                        context: context,
+                        builder: (context) {
+                          return AlertDialog(
+                            content: Text(
+                              "Error: $handleError",
+                              style: TextStyle(fontSize: 20),),
+                          );
+                        });
+                  });
                 },
                 tooltip: 'Send request',
                 child: Text(

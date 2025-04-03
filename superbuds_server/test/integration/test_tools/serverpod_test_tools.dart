@@ -185,7 +185,7 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<List<_i4.Supermembers>> getFriendsByUsername(
+  _i3.Future<List<_i4.Supermembers>> getFriends(
     _i1.TestSessionBuilder sessionBuilder,
     String username,
   ) async {
@@ -193,13 +193,13 @@ class _ExampleEndpoint {
       var _localUniqueSession =
           (sessionBuilder as _i1.InternalTestSessionBuilder).internalBuild(
         endpoint: 'example',
-        method: 'getFriendsByUsername',
+        method: 'getFriends',
       );
       try {
         var _localCallContext = await _endpointDispatch.getMethodCallContext(
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'example',
-          methodName: 'getFriendsByUsername',
+          methodName: 'getFriends',
           parameters: _i1.testObjectToJson({'username': username}),
           serializationManager: _serializationManager,
         );
@@ -216,8 +216,8 @@ class _ExampleEndpoint {
 
   _i3.Future<void> addFriendReq(
     _i1.TestSessionBuilder sessionBuilder,
-    _i4.Supermembers username,
-    _i4.Supermembers newFriend,
+    String username,
+    String newFriend,
   ) async {
     return _i1.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -410,7 +410,7 @@ class _ExampleEndpoint {
     });
   }
 
-  _i3.Future<bool> getUser(
+  _i3.Future<_i4.Supermembers> getUser(
     _i1.TestSessionBuilder sessionBuilder,
     String username,
   ) async {
@@ -431,7 +431,7 @@ class _ExampleEndpoint {
         var _localReturnValue = await (_localCallContext.method.call(
           _localUniqueSession,
           _localCallContext.arguments,
-        ) as _i3.Future<bool>);
+        ) as _i3.Future<_i4.Supermembers>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

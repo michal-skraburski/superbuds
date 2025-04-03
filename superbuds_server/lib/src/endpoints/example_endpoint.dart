@@ -239,7 +239,7 @@ class ExampleEndpoint extends pod.Endpoint {
     print("Successfully found userID for: $username");
     return user[0].id.toString();
   }
-  Future<bool> getUser(pod.Session session, String username) async{
+  Future<Supermembers> getUser(pod.Session session, String username) async{
     final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
     if (user.isEmpty) {
       print("Could not find userID for: $username");
@@ -247,7 +247,7 @@ class ExampleEndpoint extends pod.Endpoint {
     }
 
     print("Successfully found user: $username");
-    return true;
+    return user[0];
   }
 
   Future<bool> removeUser(pod.Session session, String username) async{

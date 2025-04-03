@@ -10,6 +10,7 @@ import 'package:spotify_sdk/models/player_context.dart';
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/spotify_sdk.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:superbuds_client/superbuds_client.dart';
 import 'package:superbuds_flutter/friend_list.dart';
 import 'package:superbuds_flutter/main.dart';
 
@@ -20,7 +21,8 @@ import 'widgets/sized_icon_button.dart';
 /// * [spotify_sdk](https://pub.dev/packages/spotify_sdk)
 /// to connect to Spotify and use controls.
 class SpotifyWidgetHome extends StatefulWidget {
-  const SpotifyWidgetHome({super.key});
+  final Supermembers user;
+  const SpotifyWidgetHome({super.key, required this.user});
 
   @override
   HomeState createState() => HomeState();
@@ -29,7 +31,16 @@ class SpotifyWidgetHome extends StatefulWidget {
 class HomeState extends State<SpotifyWidgetHome> {
   bool _loading = false;
   bool _connected = false;
-  bool _usernameset = false;
+  //bool _usernameset = false;
+  late final Supermembers user;
+
+  HomeState();
+
+  @override
+  void initState() {
+    super.initState();
+    user = widget.user;
+  }
 
   final Logger _logger = Logger(
     //filter: CustomLogFilter(), // custom logfilter can be used to have logs in release mode
@@ -428,8 +439,10 @@ class HomeState extends State<SpotifyWidgetHome> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => FriendList()
-                  ),
+                    builder: (context) => FriendList(
+                      user: widget.user,),
+                    )
+                  ,
                 );
               },
             ),
