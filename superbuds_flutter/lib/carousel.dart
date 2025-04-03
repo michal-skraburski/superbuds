@@ -2,12 +2,14 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:logger/logger.dart';
-import 'package:spotify_sdk/spotify_sdk.dart';
+import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
 import 'package:intl/intl.dart';
 import 'package:superbuds_client/superbuds_client.dart';
-import 'package:superbuds_flutter/friend_list.dart';
+import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:superbuds_flutter/add_friend.dart';
+
 
 import 'main.dart';
 
@@ -67,6 +69,8 @@ class _CarouselPageState extends State<CarouselPage> {
   PlayerState? currentPlayerState;
   bool _isLoading = true; // Add loading flag
   String _errorMessage = ''; // Add error message
+  bool isEmojiPickerVisible = false;
+  String selectedEmoji = '+';
   final Logger _logger = Logger(
     //filter: CustomLogFilter(), // custom logfilter can be used to have logs in release mode
     printer: PrettyPrinter(
@@ -83,7 +87,7 @@ class _CarouselPageState extends State<CarouselPage> {
     super.initState();
     if (widget.isConnected) {
       songToDatabase();
-      fetchUserAndFriendsRecentOnly();
+      _fetchRecentlyListened(); // Call the async function
       _logger.i("Yo we returned");
     } else {
       _isLoading = false;
@@ -115,7 +119,7 @@ class _CarouselPageState extends State<CarouselPage> {
             currentPlayerState = playerState;
           });
 
-          // Send the current track to the database
+          // Send the current track to the database (outside setState)
           client.example.addRecentlyListenedEntry(
             "username",
             currentTrack['songName'].toString(),
@@ -130,41 +134,75 @@ class _CarouselPageState extends State<CarouselPage> {
     });
   }
 
-  Widget _buildAlbumArt(String? imageUri) {
-    if (imageUri == null) {
-      return buildPlaceholderAlbumArt();
-    }
-
-    return FutureBuilder<Uint8List?>(
-      future: SpotifySdk.getImage(
-        imageUri: ImageUri(imageUri),
-        dimension: ImageDimension.large,
-      ),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return buildPlaceholderAlbumArt(showLoading: true);
-        }
-        if (snapshot.hasError || !snapshot.hasData) {
-          print("Error loading album art: ${snapshot.error}");
-          return buildPlaceholderAlbumArt(showError: true);
-        }
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Image.memory(
-            snapshot.data!,
-            width: 250,
-            height: 250,
-            fit: BoxFit.cover,
-          ),
-        );
-      },
-    );
+  Widget _buildAlbumArt(String? imageUri, List<String> reactions) {
+  if (imageUri == null) {
+    return _buildPlaceholderArt();
   }
 
-  Widget buildPlaceholderAlbumArt({bool showLoading = false, bool showError = false}) {
+  return FutureBuilder<Uint8List?>(
+    future: SpotifySdk.getImage(
+      imageUri: ImageUri(imageUri),
+      dimension: ImageDimension.large,
+    ),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return _buildPlaceholderArt(showLoading: true);
+      }
+      if (snapshot.hasError || !snapshot.hasData) {
+        return _buildPlaceholderArt(showError: true);
+      }
+
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.memory(
+              snapshot.data!,
+              width: 300,
+              height: 300,
+              fit: BoxFit.cover,
+            ),
+          ),
+          _buildReactionsOverlay(reactions), 
+        ],
+      );
+    },
+  );
+}
+
+Widget _buildReactionsOverlay(List<String> reactions) {
+  return Positioned.fill(
+    child: Padding(
+      padding: const EdgeInsets.all(10.0),
+      child: Align(
+        alignment: Alignment.topRight,
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: reactions.map((emoji) {
+            return Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.6),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                emoji,
+                style: const TextStyle(fontSize: 22),
+              ),
+            );
+          }).toList(),
+        ),
+      ),
+    ),
+  );
+}
+
+  Widget _buildPlaceholderArt({bool showLoading = false, bool showError = false}) {
     return Container(
-      width: 100,
-      height: 100,
+      width: 80,
+      height: 80,
       decoration: BoxDecoration(
         color: Colors.grey[800],
         borderRadius: BorderRadius.circular(8),
@@ -180,7 +218,7 @@ class _CarouselPageState extends State<CarouselPage> {
     );
   }
 
-/* Old fetchRecentlyListened function - Displays ALL Users recently listened songs
+
   Future<void> _fetchRecentlyListened() async {
     try {
       final username = widget.user.username;
@@ -194,6 +232,7 @@ class _CarouselPageState extends State<CarouselPage> {
             'timestamp': item.timestamp,
             'username': item.username,
             'imageUri': item.imageUri,
+            'listenID' : item.id,
           };
         }).toList();
         _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
@@ -202,35 +241,6 @@ class _CarouselPageState extends State<CarouselPage> {
     } catch (e, stacktrace) { // Capture stack trace
       print('Error fetching recently listened songs: $e');
       print('Stack trace: $stacktrace'); // Print stack trace
-      setState(() {
-        _isLoading = false;
-        _errorMessage = 'Failed to load songs.';
-      });
-    }
-  }
- */
-
-  Future<void> fetchUserAndFriendsRecentOnly() async {
-    try {
-      final username = widget.user.username;
-      final recentlyListenedSongsList = await client.example.getRecentlyListenedUserAndFriends((username));
-      _logger.i("username pre: $username");
-      setState(() {
-        fetchedSongs = recentlyListenedSongsList.map((item) {
-          return {
-            'title': item.songname,
-            'artist': item.artist,
-            'timestamp': item.timestamp,
-            'username': item.username,
-            'imageUri': item.imageUri,
-          };
-        }).toList();
-        _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
-        _isLoading = false;
-      });
-    } catch (e, stacktrace) {
-      print('Error fetching recently listened songs: $e');
-      print('Stack trace: $stacktrace');
       setState(() {
         _isLoading = false;
         _errorMessage = 'Failed to load songs.';
@@ -267,18 +277,7 @@ class _CarouselPageState extends State<CarouselPage> {
       backgroundColor: const Color(0xFF54C6EB),
       appBar: AppBar(
           title: const Text('Recently Listened Songs'),
-          backgroundColor: const Color(0xFF06D6A0),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.people),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => FriendList(user: widget.user)),
-              );
-            },
-          ),
-        ],
+          backgroundColor: const Color(0xFF06D6A0)
       ),
       body: Center(
         child: widget.isConnected
@@ -298,6 +297,14 @@ class _CarouselPageState extends State<CarouselPage> {
             viewportFraction: 0.68,
           ),
           items: fetchedSongs.map((song) {
+  return FutureBuilder<List<Reaction>>(
+    future: client.example.getReactions(song['listenID']),
+    builder: (context, snapshot) {
+      List<String> reactions = [];
+
+      if (snapshot.hasData) {
+        reactions = snapshot.data!.map((reaction) => reaction.reaction).toList();
+      }
             return Container(
               width: MediaQuery.of(context).size.width * 0.9,
               margin: const EdgeInsets.symmetric(vertical: 8.0),
@@ -317,10 +324,10 @@ class _CarouselPageState extends State<CarouselPage> {
               child: Column(
                 children: [
                   Text(
-                    song['username'] + " listened to",
+                    song['username'] + " is listening to",
                     style: const TextStyle(
                       fontSize: 18,
-                      color: Colors.white70,
+                      color: Colors.white60,
                       fontWeight: FontWeight.bold,
                     ),
                     maxLines: 2,
@@ -329,14 +336,14 @@ class _CarouselPageState extends State<CarouselPage> {
                   Text(
                     song['title'],
                     style: const TextStyle(
-                      fontSize: 28,
+                      fontSize: 30,
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  _buildAlbumArt(song['imageUri'] as String?),
+                  _buildAlbumArt(song['imageUri'] as String?, reactions),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -357,8 +364,7 @@ class _CarouselPageState extends State<CarouselPage> {
                           formatTimestamp(song['timestamp'] as DateTime),
                           style: const TextStyle(
                             fontSize: 18,
-                            color: Colors.white70,
-                            fontWeight: FontWeight.bold,
+                            color: Colors.white60,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -389,7 +395,7 @@ class _CarouselPageState extends State<CarouselPage> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              onPressed: () {},
+                              onPressed: () {client.example.addReaction('😀', widget.user.username, song['listenID'], DateTime.now());},
                               child: const Text('😀'),
                             ),
                             TextButton(
@@ -402,7 +408,8 @@ class _CarouselPageState extends State<CarouselPage> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              onPressed: () {},
+                              onPressed: (
+                              ) {client.example.addReaction('❤️', widget.user.username, song['listenID'], DateTime.now());},
                               child: const Text('❤️'),
                             ),
                             TextButton(
@@ -416,17 +423,39 @@ class _CarouselPageState extends State<CarouselPage> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              onPressed: () {},
-                              child: const Text('+'),
-                            ),
+                              onPressed: () {
+                                showModalBottomSheet(
+                                  context: context,
+                                  builder: (context) {
+                                    return SizedBox(
+                                      height: 250,
+                                      child: EmojiPicker(
+                                      onEmojiSelected: (category, emoji) {
+                                      setState(() {
+                                        selectedEmoji = emoji.emoji;
+                                        client.example.addReaction(selectedEmoji, widget.user.username, song['listenID'], DateTime.now());
+                                });
+                      Navigator.pop(context);
+            },
+          ),
+        );
+      },
+    );
+  },
+  child: Text('+', style: const TextStyle(fontSize: 30)),
+),
                           ],
                         ),
                       ),
+                      
                     ),
+                    
                   ),
+                   
                 ],
+                
               ),
-            );
+            );});
           }).toList(),
         )
             : const Center(child: CircularProgressIndicator())
@@ -434,6 +463,9 @@ class _CarouselPageState extends State<CarouselPage> {
           child: Text('Please connect to Spotify to see your recently played songs'),
         ),
       ),
+      
     );
+  
   }
 }
+
