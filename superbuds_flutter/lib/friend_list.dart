@@ -35,21 +35,7 @@ class _FriendListState extends State<FriendList> {
     });
   }
 
-  // Test the list by adding some friends
-  Future<void> addFriendTest() async {
-    // client.example.addUser("Testing2", "300", "Yurrr123");
-    // client.example.addUser("Testing3", "400", "Yurrr456");
-    // client.example.addUser("Testing4", "500", "Yurrr789");
-    // client.example.addUser("Testing5", "600", "Yurrr101112");
-
-    client.example.addFriend(widget.user.username, "Testing2");
-    client.example.addFriend(widget.user.username, "Testing3");
-    client.example.addFriend(widget.user.username, "Testing4");
-    client.example.addFriend(widget.user.username, "Testing5");
-  }
-
   @override void initState() {
-    addFriendTest();
     getFriendsFromDB();
     super.initState();
   }
