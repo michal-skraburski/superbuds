@@ -7,6 +7,7 @@ import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
 import 'package:intl/intl.dart';
 import 'package:superbuds_client/superbuds_client.dart';
+import 'package:superbuds_flutter/friend_list.dart';
 
 import 'main.dart';
 
@@ -266,7 +267,18 @@ class _CarouselPageState extends State<CarouselPage> {
       backgroundColor: const Color(0xFF54C6EB),
       appBar: AppBar(
           title: const Text('Recently Listened Songs'),
-          backgroundColor: const Color(0xFF06D6A0)
+          backgroundColor: const Color(0xFF06D6A0),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.people),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => FriendList(user: widget.user)),
+              );
+            },
+          ),
+        ],
       ),
       body: Center(
         child: widget.isConnected
