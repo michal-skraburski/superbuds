@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:superbuds_client/superbuds_client.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:superbuds_flutter/add_friend.dart';
+import 'package:superbuds_flutter/bottom_bar.dart';
 import 'package:superbuds_flutter/friend_list.dart';
 
 import 'main.dart';
@@ -474,7 +475,7 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
           child: Text('Please connect to Spotify to see your recently played songs'),
         ),
       ),
-      
+      bottomNavigationBar: bottomBar(user: widget.user),
     );
   
   }
