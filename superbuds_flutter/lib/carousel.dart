@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:logger/logger.dart';
-import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
+import 'package:spotify_sdk/spotify_sdk.dart';
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
 import 'package:intl/intl.dart';
@@ -114,7 +114,7 @@ class _CarouselPageState extends State<CarouselPage> {
             currentPlayerState = playerState;
           });
 
-          // Send the current track to the database (outside setState)
+          // Send the current track to the database
           client.example.addRecentlyListenedEntry(
             "username",
             currentTrack['songName'].toString(),
@@ -131,7 +131,7 @@ class _CarouselPageState extends State<CarouselPage> {
 
   Widget _buildAlbumArt(String? imageUri) {
     if (imageUri == null) {
-      return _buildPlaceholderArt();
+      return buildPlaceholderAlbumArt();
     }
 
     return FutureBuilder<Uint8List?>(
@@ -141,18 +141,18 @@ class _CarouselPageState extends State<CarouselPage> {
       ),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return _buildPlaceholderArt(showLoading: true);
+          return buildPlaceholderAlbumArt(showLoading: true);
         }
         if (snapshot.hasError || !snapshot.hasData) {
           print("Error loading album art: ${snapshot.error}");
-          return _buildPlaceholderArt(showError: true);
+          return buildPlaceholderAlbumArt(showError: true);
         }
         return ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: Image.memory(
             snapshot.data!,
-            width: 300,
-            height: 300,
+            width: 250,
+            height: 250,
             fit: BoxFit.cover,
           ),
         );
@@ -160,10 +160,10 @@ class _CarouselPageState extends State<CarouselPage> {
     );
   }
 
-  Widget _buildPlaceholderArt({bool showLoading = false, bool showError = false}) {
+  Widget buildPlaceholderAlbumArt({bool showLoading = false, bool showError = false}) {
     return Container(
-      width: 80,
-      height: 80,
+      width: 100,
+      height: 100,
       decoration: BoxDecoration(
         color: Colors.grey[800],
         borderRadius: BorderRadius.circular(8),
@@ -179,7 +179,7 @@ class _CarouselPageState extends State<CarouselPage> {
     );
   }
 
-
+/* Old fetchRecentlyListened function - Displays ALL Users recently listened songs
   Future<void> _fetchRecentlyListened() async {
     try {
       final username = widget.user.username;
@@ -207,6 +207,7 @@ class _CarouselPageState extends State<CarouselPage> {
       });
     }
   }
+ */
 
   Future<void> fetchUserAndFriendsRecentOnly() async {
     try {
@@ -226,9 +227,9 @@ class _CarouselPageState extends State<CarouselPage> {
         _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
         _isLoading = false;
       });
-    } catch (e, stacktrace) { // Capture stack trace
+    } catch (e, stacktrace) {
       print('Error fetching recently listened songs: $e');
-      print('Stack trace: $stacktrace'); // Print stack trace
+      print('Stack trace: $stacktrace');
       setState(() {
         _isLoading = false;
         _errorMessage = 'Failed to load songs.';
@@ -304,10 +305,10 @@ class _CarouselPageState extends State<CarouselPage> {
               child: Column(
                 children: [
                   Text(
-                    song['username'] + " is listening to",
+                    song['username'] + " listened to",
                     style: const TextStyle(
                       fontSize: 18,
-                      color: Colors.white60,
+                      color: Colors.white70,
                       fontWeight: FontWeight.bold,
                     ),
                     maxLines: 2,
@@ -316,7 +317,7 @@ class _CarouselPageState extends State<CarouselPage> {
                   Text(
                     song['title'],
                     style: const TextStyle(
-                      fontSize: 30,
+                      fontSize: 28,
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                     ),
@@ -344,7 +345,8 @@ class _CarouselPageState extends State<CarouselPage> {
                           formatTimestamp(song['timestamp'] as DateTime),
                           style: const TextStyle(
                             fontSize: 18,
-                            color: Colors.white60,
+                            color: Colors.white70,
+                            fontWeight: FontWeight.bold,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
