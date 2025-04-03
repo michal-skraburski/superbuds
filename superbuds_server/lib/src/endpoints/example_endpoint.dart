@@ -134,7 +134,7 @@ class ExampleEndpoint extends pod.Endpoint {
       print("Friend request sent from $username to $newFriend");
     } catch (e) {
       print("Failed to send friend request: $e");
-      throw ResultException(message:"Failed to send friend request", errorType: ErrorType.DatabaseError);
+      rethrow;
     }
   }
 
@@ -161,7 +161,7 @@ class ExampleEndpoint extends pod.Endpoint {
       print("Friend request accepted between ${username.username} and ${newFriend.username}");
     } catch (e) {
       print("Failed to accept friend request: $e");
-      throw ResultException(message:"Failed to accept friend request", errorType: ErrorType.DatabaseError);
+      rethrow;
     }
   }
 
@@ -184,7 +184,7 @@ class ExampleEndpoint extends pod.Endpoint {
         await Friends.db.insertRow(session, friends);
       }catch(e) {
         print("Failed to add friend: $e");
-        throw ResultException(message:"Failed to add friend", errorType: ErrorType.DatabaseError);
+        rethrow;
       }
   }
 
@@ -344,7 +344,7 @@ class ExampleEndpoint extends pod.Endpoint {
       return recentlyListenedSongs;
     } catch (e) {
       print("Error retrieving recently listened songs: $e");
-      throw ResultException(message: "Error retrieving recently listened songs", errorType: ErrorType.DatabaseError);
+      rethrow;
     }
   }
 
