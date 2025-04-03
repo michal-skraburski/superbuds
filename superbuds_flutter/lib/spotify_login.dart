@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:logger/logger.dart';
 import 'package:superbuds_flutter/main.dart';
 import 'package:superbuds_flutter/spotify_page.dart';
 import 'package:spotify_sdk/spotify_sdk.dart';
@@ -29,6 +30,17 @@ class SpotifyLoginPage extends StatefulWidget {
   State<SpotifyLoginPage> createState() => _SpotifyLoginPageState();
 }
 
+final Logger _logger = Logger(
+  //filter: CustomLogFilter(), // custom logfilter can be used to have logs in release mode
+  printer: PrettyPrinter(
+    methodCount: 2, // number of method calls to be displayed
+    errorMethodCount: 8, // number of method calls if stacktrace is provided
+    lineLength: 120, // width of the output
+    colors: true, // Colorful log messages
+    printEmojis: true, // Print an emoji for each log message
+  ),
+);
+
 class _SpotifyLoginPageState extends State<SpotifyLoginPage> {
   final TextEditingController usernameController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
@@ -54,6 +66,7 @@ class _SpotifyLoginPageState extends State<SpotifyLoginPage> {
 
   void setStatus(String code, {String? message}) {
     var text = message ?? '';
+    _logger.i('$code$text');
   }
 
   Future<String> getAccessToken() async {
