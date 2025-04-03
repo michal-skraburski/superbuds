@@ -366,6 +366,8 @@ class ExampleEndpoint extends pod.Endpoint {
     final recentlyListenedSongs = await ListeningHistory.db.find(
       session,
       where: (t) => t.userId.inSet(friendIds.toSet()),
+      orderBy: (t) => t.timestamp,
+      orderDescending: true,
       limit: 20,
     );
 
