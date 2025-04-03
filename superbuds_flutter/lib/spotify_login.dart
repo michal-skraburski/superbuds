@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:logger/logger.dart';
 import 'package:superbuds_flutter/main.dart';
 import 'package:superbuds_flutter/spotify_page.dart';
@@ -92,18 +93,37 @@ class _SpotifyLoginPageState extends State<SpotifyLoginPage> {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Login'),
-      ),
+      backgroundColor: const Color(0xFF06D6A0),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 2.0),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                      color: Colors.white,
+                      width: 3.0
+                  ),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                child: Text(
+                    "Login to SuperBuds!",
+                    style: GoogleFonts.kanit(
+                        fontSize: 30
+                    )),
+              ),
+            ),
             TextField(
               controller: usernameController,
               decoration: InputDecoration(
                 labelText: 'Username',
+                filled: true,
+                fillColor: Colors.white,
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.emailAddress,
@@ -113,6 +133,8 @@ class _SpotifyLoginPageState extends State<SpotifyLoginPage> {
               controller: passwordController,
               decoration: InputDecoration(
                 labelText: 'Password',
+                filled: true,
+                fillColor: Colors.white,
                 border: OutlineInputBorder(),
               ),
               obscureText: true,

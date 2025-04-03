@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:superbuds_client/superbuds_client.dart';
 import 'package:superbuds_flutter/main.dart';
 import 'add_friend.dart';
+import 'carousel.dart';
+import 'bottom_bar.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:spotify_sdk/spotify_sdk.dart';
 
 
 class FriendList extends StatefulWidget {
@@ -44,58 +47,55 @@ class _FriendListState extends State<FriendList> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF54C6EB),
-      appBar: AppBar(
-        title: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 2.0),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: Colors.white,
-              width: 3.0
-            ),
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10.0),
-          ),
-          child: Text(
-              "Your friends!",
-              style: GoogleFonts.kanit(),
-          ),
-        ),
-        backgroundColor: const Color(0xFF06D6A0),
-        actions: [
-          IconButton(icon: Icon(Icons.person_add),
-          onPressed: () {
-            Navigator.push(context,
-                MaterialPageRoute(builder: (context) => AddFriend(user: widget.user)),
-            );
-          })
-        ],
-
-      ),
-      body: Container(
-        padding: EdgeInsets.symmetric(horizontal: 20),
-        child: Center(
-          child: ListView.separated(
-              padding: const EdgeInsets.all(8),
-              itemBuilder: (BuildContext context, int index) {
-                return Container(
-                  height: 50,
+      body: Column(
+        children: [
+          Container(
+            padding: EdgeInsets.all(20.0),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10.0),
+                    border: Border.all(color: Colors.white, width: 3.0),
                     color: Colors.white,
+                    borderRadius: BorderRadius.circular(10.0),
                   ),
-                  child: Center(child: Text(
-                      friendsDB[index].username,
-                      style: GoogleFonts.kanit(
-                      fontSize: 30
-                  ),)
+                  child: Text(
+                    "Your friends!",
+                    style: GoogleFonts.kanit(fontSize: 23),
                   ),
-                );
-              },
-              separatorBuilder: (BuildContext context, int index) => const Divider(),
-              itemCount: friendsDB.length
+                ),
+              ],
+            ),
           ),
-        ),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: ListView.separated(
+                padding: const EdgeInsets.all(8),
+                itemCount: friendsDB.length,
+                separatorBuilder: (context, index) => const Divider(),
+                itemBuilder: (context, index) {
+                  return Container(
+                    height: 50,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10.0),
+                      color: Colors.white,
+                    ),
+                    child: Center(
+                      child: Text(
+                        friendsDB[index].username,
+                        style: GoogleFonts.kanit(fontSize: 30),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
+      bottomNavigationBar: bottomBar(user: widget.user),
     );
   }
-}
+  }
