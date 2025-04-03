@@ -11,6 +11,7 @@ import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:superbuds_flutter/add_friend.dart';
 import 'package:superbuds_flutter/bottom_bar.dart';
 import 'package:superbuds_flutter/friend_list.dart';
+import 'package:vibration/vibration.dart';
 
 import 'main.dart';
 
@@ -30,7 +31,6 @@ class CarouselPage extends StatefulWidget {
   State<CarouselPage> createState() => _CarouselPageState();
 }
 
-
 class ButtonSection extends StatelessWidget {
   const ButtonSection({super.key});
 
@@ -39,9 +39,7 @@ class ButtonSection extends StatelessWidget {
     // TODO: implement build
     throw UnimplementedError();
   }
-
 }
-
 
 class ButtonWithText extends StatelessWidget {
   final dynamic color;
@@ -105,14 +103,23 @@ class _CarouselPageState extends State<CarouselPage> {
         };
 
         final existingIndex = recentlyListenedSongs.indexWhere((track) =>
-        track['songName'] == currentTrack['songName'] &&
+            track['songName'] == currentTrack['songName'] &&
             track['artist'] == currentTrack['artist']);
 
         if (existingIndex == -1) {
           setState(() {
             recentlyListenedSongs.insert(0, currentTrack);
-            client.example.addRecentlyListenedEntry(widget.user.username, (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), DateTime.timestamp(), (playerState.track?.imageUri.raw).toString()).catchError((e) {;
-              print("Error sending song to database: ${(e as ResultException).message}");
+            client.example
+                .addRecentlyListenedEntry(
+                    widget.user.username,
+                    (playerState.track?.name).toString(),
+                    (playerState.track?.artist.name).toString(),
+                    DateTime.timestamp(),
+                    (playerState.track?.imageUri.raw).toString())
+                .catchError((e) {
+              ;
+              print(
+                  "Error sending song to database: ${(e as ResultException).message}");
             });
             if (recentlyListenedSongs.length > 10) {
               recentlyListenedSongs.removeLast();
@@ -121,13 +128,15 @@ class _CarouselPageState extends State<CarouselPage> {
           });
 
           // Send the current track to the database
-          client.example.addRecentlyListenedEntry(
+          client.example
+              .addRecentlyListenedEntry(
             "username",
             currentTrack['songName'].toString(),
             currentTrack['artist'].toString(),
             DateTime.now(),
             currentTrack['imageUri'].toString(),
-          ).catchError((e) {
+          )
+              .catchError((e) {
             print("Error sending song to database: $e");
           });
         }
@@ -136,71 +145,72 @@ class _CarouselPageState extends State<CarouselPage> {
   }
 
   Widget buildAlbumArt(String? imageUri, List<String> reactions) {
-  if (imageUri == null) {
-    return buildPlaceholderAlbumArt();
+    if (imageUri == null) {
+      return buildPlaceholderAlbumArt();
+    }
+
+    return FutureBuilder<Uint8List?>(
+      future: SpotifySdk.getImage(
+        imageUri: ImageUri(imageUri),
+        dimension: ImageDimension.large,
+      ),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return buildPlaceholderAlbumArt(showLoading: true);
+        }
+        if (snapshot.hasError || !snapshot.hasData) {
+          return buildPlaceholderAlbumArt(showError: true);
+        }
+
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.memory(
+                snapshot.data!,
+                width: 250,
+                height: 250,
+                fit: BoxFit.cover,
+              ),
+            ),
+            _buildReactionsOverlay(reactions),
+          ],
+        );
+      },
+    );
   }
 
-  return FutureBuilder<Uint8List?>(
-    future: SpotifySdk.getImage(
-      imageUri: ImageUri(imageUri),
-      dimension: ImageDimension.large,
-    ),
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return buildPlaceholderAlbumArt(showLoading: true);
-      }
-      if (snapshot.hasError || !snapshot.hasData) {
-        return buildPlaceholderAlbumArt(showError: true);
-      }
-
-      return Stack(
-        alignment: Alignment.center,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.memory(
-              snapshot.data!,
-              width: 250,
-              height: 250,
-              fit: BoxFit.cover,
-            ),
+  Widget _buildReactionsOverlay(List<String> reactions) {
+    return Positioned.fill(
+      child: Padding(
+        padding: const EdgeInsets.all(10.0),
+        child: Align(
+          alignment: Alignment.topRight,
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: reactions.map((emoji) {
+              return Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  emoji,
+                  style: const TextStyle(fontSize: 22),
+                ),
+              );
+            }).toList(),
           ),
-          _buildReactionsOverlay(reactions), 
-        ],
-      );
-    },
-  );
-}
-
-Widget _buildReactionsOverlay(List<String> reactions) {
-  return Positioned.fill(
-    child: Padding(
-      padding: const EdgeInsets.all(10.0),
-      child: Align(
-        alignment: Alignment.topRight,
-        child: Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: reactions.map((emoji) {
-            return Container(
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.6),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                emoji,
-                style: const TextStyle(fontSize: 22),
-              ),
-            );
-          }).toList(),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
-  Widget buildPlaceholderAlbumArt({bool showLoading = false, bool showError = false}) {
+  Widget buildPlaceholderAlbumArt(
+      {bool showLoading = false, bool showError = false}) {
     return Container(
       width: 100,
       height: 100,
@@ -212,17 +222,18 @@ Widget _buildReactionsOverlay(List<String> reactions) {
         child: showLoading
             ? const CircularProgressIndicator()
             : Icon(
-          showError ? Icons.broken_image : Icons.music_note,
-          color: Colors.white,
-        ),
+                showError ? Icons.broken_image : Icons.music_note,
+                color: Colors.white,
+              ),
       ),
     );
   }
-  
-Future<void> fetchUserAndFriendsRecentOnly() async {
+
+  Future<void> fetchUserAndFriendsRecentOnly() async {
     try {
       final username = widget.user.username;
-      final recentlyListenedSongsList = await client.example.getRecentlyListenedUserAndFriends((username));
+      final recentlyListenedSongsList =
+          await client.example.getRecentlyListenedUserAndFriends((username));
       _logger.i("username pre: $username");
       setState(() {
         fetchedSongs = recentlyListenedSongsList.map((item) {
@@ -235,10 +246,12 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
             'listenID': item.id,
           };
         }).toList();
-        _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
+        _logger.i(
+            "Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
         _isLoading = false;
       });
-    } catch (e, stacktrace) { // Capture stack trace
+    } catch (e, stacktrace) {
+      // Capture stack trace
       print('Error fetching recently listened songs: $e');
       print('Stack trace: $stacktrace'); // Print stack trace
       setState(() {
@@ -250,8 +263,10 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
 
   String formatTimestamp(DateTime timestamp) {
     final currentTime = DateTime.now();
-    final today = DateTime(currentTime.year, currentTime.month, currentTime.day);
-    final yesterday = DateTime(currentTime.year, currentTime.month, currentTime.day - 1);
+    final today =
+        DateTime(currentTime.year, currentTime.month, currentTime.day);
+    final yesterday =
+        DateTime(currentTime.year, currentTime.month, currentTime.day - 1);
     final date = DateTime(timestamp.year, timestamp.month, timestamp.day);
 
     String when;
@@ -273,212 +288,310 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+    final cardWidth = screenSize.width * 0.9;
+    final cardPadding = screenSize.width * 0.04;
+    final titleFontSize = screenSize.width * 0.07;
+    final subtitleFontSize = screenSize.width * 0.05;
+    final timestampFontSize = screenSize.width * 0.045;
+    final albumArtSize = screenSize.width * 0.6;
+
     return Scaffold(
       backgroundColor: const Color(0xFF54C6EB),
       appBar: AppBar(
-          title: const Text('Recently Listened Songs'),
-          backgroundColor: const Color(0xFF06D6A0),
+        title: Text(
+          'Recently Listened Songs',
+          style: TextStyle(fontSize: screenSize.width * 0.06),
+        ),
+        backgroundColor: const Color(0xFF06D6A0),
         actions: [
           IconButton(
-            icon: const Icon(Icons.people),
+            icon: Icon(
+              Icons.people,
+              size: screenSize.width * 0.06,
+            ),
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => FriendList(user: widget.user)),
+                MaterialPageRoute(
+                  builder: (context) => FriendList(user: widget.user),
+                ),
               );
             },
           ),
         ],
-
       ),
       body: Center(
         child: widget.isConnected
             ? _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _errorMessage.isNotEmpty
-            ? Center(child: Text(_errorMessage)) // Display error
-            : fetchedSongs.isNotEmpty
-            ? CarouselSlider(
-          options: CarouselOptions(
-            height: MediaQuery.of(context).size.height * 0.9,
-            autoPlay: true,
-            autoPlayInterval: const Duration(seconds: 5),
-            enlargeCenterPage: true,
-            enableInfiniteScroll: true,
-            scrollDirection: Axis.vertical,
-            viewportFraction: 0.68,
-          ),
-          items: fetchedSongs.map((song) {
-  return FutureBuilder<List<Reaction>>(
-    future: client.example.getReactions(song['listenID']),
-    builder: (context, snapshot) {
-      List<String> reactions = [];
+                ? const Center(child: CircularProgressIndicator())
+                : _errorMessage.isNotEmpty
+                    ? Center(
+                        child: Text(
+                          _errorMessage,
+                          style: TextStyle(fontSize: screenSize.width * 0.05),
+                        ),
+                      )
+                    : fetchedSongs.isNotEmpty
+                        ? CarouselSlider(
+                            options: CarouselOptions(
+                              height: screenSize.height * 0.9,
+                              autoPlay: true,
+                              autoPlayInterval: const Duration(seconds: 5),
+                              enlargeCenterPage: true,
+                              enableInfiniteScroll: true,
+                              scrollDirection: Axis.vertical,
+                              viewportFraction: 0.8,
+                            ),
+                            items: fetchedSongs.map((song) {
+                              return FutureBuilder<List<Reaction>>(
+                                future: client.example
+                                    .getReactions(song['listenID']),
+                                builder: (context, snapshot) {
+                                  List<String> reactions = [];
 
-      if (snapshot.hasData) {
-        reactions = snapshot.data!.map((reaction) => reaction.reaction).toList();
-      }
-            return Container(
-              width: MediaQuery.of(context).size.width * 0.9,
-              margin: const EdgeInsets.symmetric(vertical: 8.0),
-              padding: const EdgeInsets.all(16.0),
-              decoration: BoxDecoration(
-                color: const Color(0xFF8A89C0),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha((0.8 * 255).toInt()),
-                    blurRadius: 10,
-                    spreadRadius: 2,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                                  if (snapshot.hasData) {
+                                    reactions = snapshot.data!
+                                        .map((reaction) => reaction.reaction)
+                                        .toList();
+                                  }
+                                  return Container(
+                                    width: cardWidth,
+                                    margin: EdgeInsets.symmetric(
+                                      vertical: screenSize.height * 0.01,
+                                    ),
+                                    padding: EdgeInsets.all(cardPadding),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF8A89C0),
+                                      borderRadius: BorderRadius.circular(16),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withAlpha((0.8 * 255).toInt()),
+                                          blurRadius: 10,
+                                          spreadRadius: 2,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          song['username'] + " listened to",
+                                          style: TextStyle(
+                                            fontSize: subtitleFontSize,
+                                            color: Colors.white70,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        Text(
+                                          song['title'],
+                                          style: TextStyle(
+                                            fontSize: titleFontSize,
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        SizedBox(
+                                          width: albumArtSize,
+                                          height: albumArtSize,
+                                          child: buildAlbumArt(
+                                            song['imageUri'] != null
+                                                ? song['imageUri'] as String
+                                                : null,
+                                            reactions,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                song['artist'],
+                                                style: TextStyle(
+                                                  fontSize: titleFontSize,
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                                maxLines: 4,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                              Text(
+                                                formatTimestamp(
+                                                  song['timestamp'] != null
+                                                      ? song['timestamp']
+                                                          as DateTime
+                                                      : DateTime.now(),
+                                                ),
+                                                style: TextStyle(
+                                                  fontSize: timestampFontSize,
+                                                  color: Colors.white70,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        ClipRect(
+                                          child: SizedBox(
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                border: Border.all(
+                                                  color:
+                                                      const Color(0xFF048A81),
+                                                ),
+                                                color: const Color(0xFF048A81),
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceEvenly,
+                                                children: [
+                                                  TextButton(
+                                                    style: TextButton.styleFrom(
+                                                      textStyle: TextStyle(
+                                                        height: 1.2,
+                                                        fontFamily: 'Dubai',
+                                                        fontSize:
+                                                            screenSize.width *
+                                                                0.08,
+                                                        color: Colors.white,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                    onPressed: () async {
+                                                      await Vibration.vibrate(
+                                                          duration: 100);
+                                                      client.example
+                                                          .addReaction(
+                                                        '😀',
+                                                        widget.user.username,
+                                                        song['listenID'],
+                                                        DateTime.now(),
+                                                      );
+                                                    },
+                                                    child: const Text('😀'),
+                                                  ),
+                                                  TextButton(
+                                                    style: TextButton.styleFrom(
+                                                      textStyle: TextStyle(
+                                                        height: 1.2,
+                                                        fontFamily: 'Dubai',
+                                                        fontSize:
+                                                            screenSize.width *
+                                                                0.08,
+                                                        color: Colors.white,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                    onPressed: () async {
+                                                      await Vibration.vibrate(
+                                                          duration: 100);
+                                                      client.example
+                                                          .addReaction(
+                                                        '❤️',
+                                                        widget.user.username,
+                                                        song['listenID'],
+                                                        DateTime.now(),
+                                                      );
+                                                    },
+                                                    child: const Text('❤️'),
+                                                  ),
+                                                  TextButton(
+                                                    style: TextButton.styleFrom(
+                                                      foregroundColor:
+                                                          Colors.white,
+                                                      textStyle: TextStyle(
+                                                        height: 1.2,
+                                                        fontFamily: 'Dubai',
+                                                        fontSize:
+                                                            screenSize.width *
+                                                                0.08,
+                                                        color: Colors.white,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                    onPressed: () async {
+                                                      await Vibration.vibrate(
+                                                          duration: 100);
+                                                      showModalBottomSheet(
+                                                        context: context,
+                                                        builder: (context) {
+                                                          return SizedBox(
+                                                            height: screenSize
+                                                                    .height *
+                                                                0.3,
+                                                            child: EmojiPicker(
+                                                              onEmojiSelected:
+                                                                  (category,
+                                                                      emoji) {
+                                                                setState(() {
+                                                                  selectedEmoji =
+                                                                      emoji
+                                                                          .emoji;
+                                                                  client.example
+                                                                      .addReaction(
+                                                                    selectedEmoji,
+                                                                    widget.user
+                                                                        .username,
+                                                                    song[
+                                                                        'listenID'],
+                                                                    DateTime
+                                                                        .now(),
+                                                                  );
+                                                                });
+                                                                Navigator.pop(
+                                                                    context);
+                                                              },
+                                                            ),
+                                                          );
+                                                        },
+                                                      );
+                                                    },
+                                                    child: Text(
+                                                      '+',
+                                                      style: TextStyle(
+                                                        fontSize:
+                                                            screenSize.width *
+                                                                0.08,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+                            }).toList(),
+                          )
+                        : const Center(child: CircularProgressIndicator())
+            : Center(
+                child: Text(
+                  'Please connect to Spotify to see your recently played songs',
+                  style: TextStyle(fontSize: screenSize.width * 0.05),
+                ),
               ),
-              child: Column(
-                children: [
-                  Text(
-                    song['username'] + " listened to",
-                    style: const TextStyle(
-                      fontSize: 18,
-                      color: Colors.white70,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    song['title'],
-                    style: const TextStyle(
-                      fontSize: 28,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  buildAlbumArt(song['imageUri'] != null ? song['imageUri'] as String : null, reactions),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 4),
-                        Text(
-                          song['artist'],
-                          style: const TextStyle(
-                            fontSize: 30,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 4,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          formatTimestamp(song['timestamp'] != null ? song['timestamp'] as DateTime : DateTime.now()),
-                          style: const TextStyle(
-                            fontSize: 18,
-                            color: Colors.white70,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  ClipRect(
-                    child: SizedBox(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: const Color(0xFF048A81),
-                          ),
-                          color: const Color(0xFF048A81),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                textStyle: TextStyle(
-                                  height: 1.2,
-                                  fontFamily: 'Dubai',
-                                  fontSize: 30,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              onPressed: () {client.example.addReaction('😀', widget.user.username, song['listenID'], DateTime.now());},
-                              child: const Text('😀'),
-                            ),
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                textStyle: TextStyle(
-                                  height: 1.2,
-                                  fontFamily: 'Dubai',
-                                  fontSize: 30,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              onPressed: (
-                              ) {client.example.addReaction('❤️', widget.user.username, song['listenID'], DateTime.now());},
-                              child: const Text('❤️'),
-                            ),
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                textStyle: TextStyle(
-                                  height: 1.2,
-                                  fontFamily: 'Dubai',
-                                  fontSize: 30,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              onPressed: () {
-                                showModalBottomSheet(
-                                  context: context,
-                                  builder: (context) {
-                                    return SizedBox(
-                                      height: 250,
-                                      child: EmojiPicker(
-                                      onEmojiSelected: (category, emoji) {
-                                      setState(() {
-                                        selectedEmoji = emoji.emoji;
-                                        client.example.addReaction(selectedEmoji, widget.user.username, song['listenID'], DateTime.now());
-                                });
-                      Navigator.pop(context);
-            },
-          ),
-        );
-      },
-    );
-  },
-  child: Text('+', style: const TextStyle(fontSize: 30)),
-),
-                          ],
-                        ),
-                      ),
-                      
-                    ),
-                    
-                  ),
-                   
-                ],
-                
-              ),
-            );});
-          }).toList(),
-        )
-            : const Center(child: CircularProgressIndicator())
-            : const Center(
-          child: Text('Please connect to Spotify to see your recently played songs'),
-        ),
       ),
       bottomNavigationBar: bottomBar(user: widget.user),
     );
-  
   }
 }
-
