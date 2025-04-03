@@ -82,7 +82,7 @@ class _CarouselPageState extends State<CarouselPage> {
     super.initState();
     if (widget.isConnected) {
       songToDatabase();
-      _fetchRecentlyListened(); // Call the async function
+      fetchUserAndFriendsRecentOnly();
       _logger.i("Yo we returned");
     } else {
       _isLoading = false;
@@ -184,6 +184,34 @@ class _CarouselPageState extends State<CarouselPage> {
     try {
       final username = widget.user.username;
       final recentlyListenedSongsList = await client.example.getRecentlyListenedSongs((username));
+      _logger.i("username pre: $username");
+      setState(() {
+        fetchedSongs = recentlyListenedSongsList.map((item) {
+          return {
+            'title': item.songname,
+            'artist': item.artist,
+            'timestamp': item.timestamp,
+            'username': item.username,
+            'imageUri': item.imageUri,
+          };
+        }).toList();
+        _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
+        _isLoading = false;
+      });
+    } catch (e, stacktrace) { // Capture stack trace
+      print('Error fetching recently listened songs: $e');
+      print('Stack trace: $stacktrace'); // Print stack trace
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Failed to load songs.';
+      });
+    }
+  }
+
+  Future<void> fetchUserAndFriendsRecentOnly() async {
+    try {
+      final username = widget.user.username;
+      final recentlyListenedSongsList = await client.example.getRecentlyListenedUserAndFriends((username));
       _logger.i("username pre: $username");
       setState(() {
         fetchedSongs = recentlyListenedSongsList.map((item) {

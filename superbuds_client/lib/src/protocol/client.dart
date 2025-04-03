@@ -176,6 +176,14 @@ class EndpointExample extends _i1.EndpointRef {
         'getRecentlyListenedSongs',
         {'username': username},
       );
+
+  _i2.Future<List<_i4.ListeningHistory>> getRecentlyListenedUserAndFriends(
+          String username) =>
+      caller.callServerEndpoint<List<_i4.ListeningHistory>>(
+        'example',
+        'getRecentlyListenedUserAndFriends',
+        {'username': username},
+      );
 }
 
 class Client extends _i1.ServerpodClientShared {
