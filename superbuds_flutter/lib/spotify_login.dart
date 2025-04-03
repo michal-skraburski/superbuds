@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:superbuds_flutter/main.dart';
 import 'package:superbuds_flutter/spotify_page.dart';
+import 'package:spotify_sdk/spotify_sdk.dart';
+
+import 'carousel.dart';
 
 class SpotifyLoginApp extends StatelessWidget {
   const SpotifyLoginApp({super.key});
@@ -27,6 +32,48 @@ class SpotifyLoginPage extends StatefulWidget {
 class _SpotifyLoginPageState extends State<SpotifyLoginPage> {
   final TextEditingController usernameController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+
+  Future<void> connectToSpotifyRemote() async {
+    try {
+      setState(() {
+      });
+      var result = await SpotifySdk.connectToSpotifyRemote(
+        clientId: dotenv.env['CLIENT_ID'].toString(),
+        redirectUrl: dotenv.env['REDIRECT_URL'].toString(),
+      );
+      setStatus(result ? 'Connected to Spotify successfully' : 'Spotify connection failed');
+    } on PlatformException catch (e) {
+      setStatus('Error: ${e.code}', message: e.message);
+    } on MissingPluginException {
+      setStatus('Error: Not implemented');
+    } finally {
+      setState(() {
+      });
+    }
+  }
+
+  void setStatus(String code, {String? message}) {
+    var text = message ?? '';
+  }
+
+  Future<String> getAccessToken() async {
+    try {
+      var authenticationToken = await SpotifySdk.getAccessToken(
+        clientId: dotenv.env['CLIENT_ID'].toString(),
+        redirectUrl: dotenv.env['REDIRECT_URL'].toString(),
+        scope: 'app-remote-control, '
+            'user-modify-playback-state, '
+            'playlist-read-private, '
+            'playlist-modify-public, '
+            'user-read-currently-playing',
+      );
+      setStatus('Got access token successfully');
+      return authenticationToken;
+    } on PlatformException catch (e) {
+      setStatus('Error: ${e.code}', message: e.message);
+      return Future.error('${e.code}: ${e.message}');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,29 +106,38 @@ class _SpotifyLoginPageState extends State<SpotifyLoginPage> {
             ),
             SizedBox(height: 24),
             ElevatedButton(
-              onPressed: () {
-                //Handle login logic here
-                print('Username: ${usernameController.text}');
-                print('Password: ${passwordController.text}');
-                client.example.getUserByUsername(usernameController.text).then((value) {
-                    if (context.mounted) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => SpotifyWidgetHome(user: value),
+              onPressed: () async {
+                try {
+                  print('Username: ${usernameController.text}');
+                  print('Password: ${passwordController.text}');
+
+                  var user = await client.example.getUserByUsername(usernameController.text);
+
+                  if (context.mounted) {
+
+                    await getAccessToken();
+                    await connectToSpotifyRemote();
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CarouselPage(
+                          user: user,
+                          isConnected: true,
+                          playerStateStream: SpotifySdk.subscribePlayerState(),
                         ),
-                      );
-                    }
-                }).catchError((error) {
+                      ),
+                    );
+                  }
+                } catch (error) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Login failed: $error'),
                       ),
-                    ); 
+                    );
                   }
-                });
-
+                }
               },
               child: Text('Login'),
             ),
