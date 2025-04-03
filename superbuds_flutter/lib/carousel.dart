@@ -87,7 +87,7 @@ class _CarouselPageState extends State<CarouselPage> {
     super.initState();
     if (widget.isConnected) {
       songToDatabase();
-      _fetchRecentlyListened(); // Call the async function
+      fetchUserAndFriendsRecentOnly(); // Call the async function
       _logger.i("Yo we returned");
     } else {
       _isLoading = false;
@@ -217,7 +217,35 @@ Widget _buildReactionsOverlay(List<String> reactions) {
       ),
     );
   }
-
+  
+Future<void> fetchUserAndFriendsRecentOnly() async {
+    try {
+      final username = widget.user.username;
+      final recentlyListenedSongsList = await client.example.getRecentlyListenedUserAndFriends((username));
+      _logger.i("username pre: $username");
+      setState(() {
+        fetchedSongs = recentlyListenedSongsList.map((item) {
+          return {
+            'title': item.songname,
+            'artist': item.artist,
+            'timestamp': item.timestamp,
+            'username': item.username,
+            'imageUri': item.imageUri,
+            'listenID': item.id,
+          };
+        }).toList();
+        _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
+        _isLoading = false;
+      });
+    } catch (e, stacktrace) { // Capture stack trace
+      print('Error fetching recently listened songs: $e');
+      print('Stack trace: $stacktrace'); // Print stack trace
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Failed to load songs.';
+      });
+    }
+  }
 
   Future<void> _fetchRecentlyListened() async {
     try {
@@ -314,7 +342,7 @@ Widget _buildReactionsOverlay(List<String> reactions) {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.8),
+                    color: Colors.black.withAlpha((0.8 * 255).toInt()),
                     blurRadius: 10,
                     spreadRadius: 2,
                     offset: const Offset(0, 4),
@@ -343,7 +371,7 @@ Widget _buildReactionsOverlay(List<String> reactions) {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  _buildAlbumArt(song['imageUri'] as String?, reactions),
+                  _buildAlbumArt(song['imageUri'] != null ? song['imageUri'] as String : null, reactions),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -361,7 +389,7 @@ Widget _buildReactionsOverlay(List<String> reactions) {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          formatTimestamp(song['timestamp'] as DateTime),
+                          formatTimestamp(song['timestamp'] != null ? song['timestamp'] as DateTime : DateTime.now()),
                           style: const TextStyle(
                             fontSize: 18,
                             color: Colors.white60,
