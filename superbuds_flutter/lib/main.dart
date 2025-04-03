@@ -2,6 +2,7 @@ import 'package:logger/logger.dart';
 import 'package:superbuds_client/superbuds_client.dart';
 import 'package:flutter/material.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
+import 'package:superbuds_flutter/spotify_login.dart';
 import './spotify_page.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -12,21 +13,22 @@ Client client =
 
 void main() async {
   await dotenv.load(fileName: '.env');
-  Supermembers user ;
-  try {
-    //await client.example.addUser('Testing', 'testspotify', 'pass');
-  } catch (e) {
-    print("error adding user");
-    throw Exception(e); 
-  }
-  client.example.getUserByUsername('Testing').then((value) {
-      print("success getting user");
-      user = value;
-      runApp(MyApp(user: user));
-    }).catchError((error) {
-      print("error getting user");
-      throw Exception(error);
-    });
+  // Supermembers user ;
+  // try {
+  //   //await client.example.addUser('Testing', 'testspotify', 'pass');
+  // } catch (e) {
+  //   print("error adding user");
+  //   throw Exception(e); 
+  // }
+  // client.example.getUserByUsername('Testing').then((value) {
+  //     print("success getting user");
+  //     user = value;
+  //     runApp(MyApp(user: user));
+  //   }).catchError((error) {
+  //     print("error getting user");
+  //     throw Exception(error);
+  //   });
+  runApp(SpotifyLoginApp());
 }
 
 class MyApp extends StatelessWidget {

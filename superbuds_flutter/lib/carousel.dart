@@ -12,14 +12,14 @@ import 'main.dart';
 
 class CarouselPage extends StatefulWidget {
   final bool isConnected;
-  final String username;
+  final Supermembers user;
   final Stream<PlayerState> playerStateStream;
 
   const CarouselPage({
     super.key,
     required this.isConnected,
     required this.playerStateStream,
-    required this.username,
+    required this.user,
   });
 
   @override
@@ -105,7 +105,7 @@ class _CarouselPageState extends State<CarouselPage> {
         if (existingIndex == -1) {
           setState(() {
             recentlyListenedSongs.insert(0, currentTrack);
-            client.example.addRecentlyListenedEntry('Testing', (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), DateTime.timestamp(), (playerState.track?.imageUri.raw).toString()).catchError((e) {;
+            client.example.addRecentlyListenedEntry(widget.user.username, (playerState.track?.name).toString(), (playerState.track?.artist.name).toString(), DateTime.timestamp(), (playerState.track?.imageUri.raw).toString()).catchError((e) {;
               print("Error sending song to database: ${(e as ResultException).message}");
             });
             if (recentlyListenedSongs.length > 10) {
@@ -182,7 +182,7 @@ class _CarouselPageState extends State<CarouselPage> {
 
   Future<void> _fetchRecentlyListened() async {
     try {
-      final username = widget.username ;
+      final username = widget.user.username;
       final recentlyListenedSongsList = await client.example.getRecentlyListenedSongs((username));
       _logger.i("username pre: $username");
       setState(() {

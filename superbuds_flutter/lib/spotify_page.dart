@@ -420,7 +420,7 @@ class HomeState extends State<SpotifyWidgetHome> {
                     context,
                     MaterialPageRoute(
                       builder: (context) => CarouselPage(
-                        username: 'Testing',
+                        user: widget.user,
                         isConnected: _connected,
                         playerStateStream: SpotifySdk.subscribePlayerState(),
                       ),
