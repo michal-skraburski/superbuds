@@ -1,0 +1,10 @@
+enum: ErrorType
+values:
+- CouldNotFindUser
+- CouldNotFindUserById
+- CouldNotFindFriends
+- UsernameTaken
+- NoFriendRequest
+- FriendRequestAlreadyExists
+- UnknownError
+- DatabaseError

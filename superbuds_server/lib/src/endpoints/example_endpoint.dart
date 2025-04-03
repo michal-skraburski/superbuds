@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:serverpod/serverpod.dart' as pod;
 import 'package:superbuds_server/src/generated/friends.dart';
 import 'package:superbuds_server/src/generated/listeningHistory.dart';
+import 'package:superbuds_server/src/generated/protocol.dart';
 import 'package:superbuds_server/src/generated/supermembers.dart';
 import '../example_util.dart';
 
@@ -55,7 +58,7 @@ class ExampleEndpoint extends pod.Endpoint {
           data.add(friendUser[0]);
         } else {
           print("Couldn't find a userID for friend: $friendId");
-          throw Exception("Couldn't find a userID for friend: $friendId");
+          throw ResultException(message:"Couldn't find a userID for friend: $friendId", errorType: ErrorType.CouldNotFindUser);
         }
       }
       print("Sent list of friends of: ${user.username}");
@@ -67,7 +70,7 @@ class ExampleEndpoint extends pod.Endpoint {
 
       final res = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
       if(res.isEmpty){
-        throw Exception("Couldn't find a userID for user: $username");
+        throw ResultException(message:"Couldn't find a userID for user: $username", errorType: ErrorType.CouldNotFindUser);
       }
 
       final result = await Friends.db.find(
@@ -85,7 +88,7 @@ class ExampleEndpoint extends pod.Endpoint {
           data.add(friendUser[0]);
         } else {
           print("Couldn't find a userID for friend: $friendId");
-          throw Exception("Couldn't find a userID for friend: $friendId");
+          throw ResultException(message:"Couldn't find a userID for friend: $friendId", errorType: ErrorType.CouldNotFindUser);
         }
       }
       print("Sent list of friends of: $username");
@@ -98,13 +101,13 @@ class ExampleEndpoint extends pod.Endpoint {
       final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
       if (user.isEmpty) {
         print("Could not find userID for: $username");
-        throw Exception("Could not find userID for: $username");
+        throw ResultException(message:"Could not find userID for: $username", errorType: ErrorType.CouldNotFindUser);
       }
 
       final friend = await Supermembers.db.find(session, where: (t) => t.username.equals(newFriend));
       if (friend.isEmpty) {
         print("Could not find userID for: $newFriend");
-        throw Exception("Could not find userID for: $newFriend");
+        throw ResultException(message:"Could not find userID for: $newFriend", errorType: ErrorType.CouldNotFindUser);
       }
 
       // Check if a friend request already exists
@@ -116,7 +119,7 @@ class ExampleEndpoint extends pod.Endpoint {
 
       if (existingRequest.isNotEmpty) {
         print("Friend request already exists between $username and $newFriend");
-        throw Exception("Friend request already exists");
+        throw ResultException(message:"Friend request already exists", errorType: ErrorType.FriendRequestAlreadyExists);
       }
 
       // Create a new friend request
@@ -131,7 +134,7 @@ class ExampleEndpoint extends pod.Endpoint {
       print("Friend request sent from $username to $newFriend");
     } catch (e) {
       print("Failed to send friend request: $e");
-      throw Exception("Failed to send friend request");
+      throw ResultException(message:"Failed to send friend request", errorType: ErrorType.DatabaseError);
     }
   }
 
@@ -146,7 +149,7 @@ class ExampleEndpoint extends pod.Endpoint {
 
       if (existingRequest.isEmpty) {
         print("No friend request exists between ${username.username} and ${newFriend.username}");
-        throw Exception("No friend request exists");
+        throw ResultException(message:"No friend request exists", errorType: ErrorType.NoFriendRequest);
       }
 
       // Update the existing request to establish friendship
@@ -158,7 +161,7 @@ class ExampleEndpoint extends pod.Endpoint {
       print("Friend request accepted between ${username.username} and ${newFriend.username}");
     } catch (e) {
       print("Failed to accept friend request: $e");
-      throw Exception("Failed to accept friend request");
+      throw ResultException(message:"Failed to accept friend request", errorType: ErrorType.DatabaseError);
     }
   }
 
@@ -166,13 +169,13 @@ class ExampleEndpoint extends pod.Endpoint {
       final userIDusername = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
       if (userIDusername.isEmpty) {
         print("Could not find userID for: $username");
-        throw Exception("Could not find userID for: $username");
+        throw ResultException(message:"Could not find userID for: $username", errorType: ErrorType.CouldNotFindUser);
       }
 
       final userIDnewFriend = await Supermembers.db.find(session, where: (t) => t.username.equals(newFriend));
       if (userIDnewFriend.isEmpty) {
         print("Could not find userID for newFriend: $newFriend");
-        throw Exception("Could not find userID for newFriend: $newFriend");
+        throw ResultException(message:"Could not find userID for newFriend: $newFriend", errorType: ErrorType.CouldNotFindUser);
       }
 
 
@@ -181,7 +184,7 @@ class ExampleEndpoint extends pod.Endpoint {
         await Friends.db.insertRow(session, friends);
       }catch(e) {
         print("Failed to add friend: $e");
-        throw Exception("Failed to add friend");
+        throw ResultException(message:"Failed to add friend", errorType: ErrorType.DatabaseError);
       }
   }
 
@@ -189,13 +192,13 @@ class ExampleEndpoint extends pod.Endpoint {
     final user1removeID = await Supermembers.db.find(session, where: (t) => t.username.equals(username1));
     if (user1removeID.isEmpty) {
       print("Could not find userID for: $username1");
-      throw Exception("Could not find userID for: $username1");
+      throw ResultException(message:"Could not find userID for: $username1", errorType: ErrorType.CouldNotFindUser);
     }
 
     final user2removeID = await Supermembers.db.find(session, where: (t) => t.username.equals(username2));
     if (user2removeID.isEmpty) {
       print("Could not find userID for username: $username2");
-      throw Exception("Could not find userID for username: $username2");
+      throw ResultException(message:"Could not find userID for username: $username2", errorType: ErrorType.CouldNotFindUser);
     }
 
     final user1Id = user1removeID[0].id!;
@@ -213,14 +216,14 @@ class ExampleEndpoint extends pod.Endpoint {
     }
 
     print("Failed to remove friendship between $username1 and $username2");
-    throw Exception("Failed to remove friendship between $username1 and $username2");
+    throw ResultException(message:"Failed to remove friendship between $username1 and $username2", errorType: ErrorType.DatabaseError);
   }
 
   Future<void> addUser(pod.Session session, String username, String spotifyuserid , String password) async{
     final existingUser = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
     if (existingUser.isNotEmpty) {
       print("Username is already taken: $username");
-      throw Exception("Username is already taken");
+      throw ResultException(message:"Username is already taken", errorType: ErrorType.UsernameTaken);
     }
 
     final newUser = Supermembers(username: username, password: password, spotifyuserid: spotifyuserid);
@@ -233,7 +236,7 @@ class ExampleEndpoint extends pod.Endpoint {
     final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
     if (user.isEmpty) {
       print("Could not find userID for: $username");
-      throw Exception("Could not find userID for: $username");
+      throw ResultException(message:"Could not find userID for: $username", errorType: ErrorType.CouldNotFindUser);
     }
 
     print("Successfully found userID for: $username");
@@ -243,7 +246,7 @@ class ExampleEndpoint extends pod.Endpoint {
     final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
     if (user.isEmpty) {
       print("Could not find userID for: $username");
-      throw Exception("Could not find userID for: $username");
+      throw ResultException(message:"Could not find userID for: $username", errorType: ErrorType.CouldNotFindUser);
     }
 
     print("Successfully found user: $username");
@@ -254,7 +257,7 @@ class ExampleEndpoint extends pod.Endpoint {
     final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
     if (user.isEmpty) {
       print("Could not find userID for: $username");
-      throw Exception("Could not find userID for: $username");
+      throw ResultException(message:"Could not find userID for: $username", errorType: ErrorType.CouldNotFindUser);
     }
 
     final result = await Supermembers.db.deleteWhere(
@@ -268,7 +271,7 @@ class ExampleEndpoint extends pod.Endpoint {
     }
 
     print("Failed to remove user: $username");
-    throw Exception("Failed to remove user: $username");
+    throw ResultException(message:"Failed to remove user: $username", errorType: ErrorType.DatabaseError);
   }
 
   Future<bool> addRecentlyListenedEntry(
@@ -282,7 +285,7 @@ class ExampleEndpoint extends pod.Endpoint {
     final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
     if (user.isEmpty) {
       print("Could not find userID for: $username");
-      throw Exception("Could not find userID for: $username");
+      throw ResultException(message:"Could not find userID for: $username", errorType: ErrorType.CouldNotFindUser);
     }
 
     final newEntry = ListeningHistory(
@@ -305,7 +308,7 @@ class ExampleEndpoint extends pod.Endpoint {
     final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
     if (user.isEmpty) {
       print("Could not find userID for: $username");
-      throw Exception("Could not find userID for: $username");
+      throw ResultException(errorType: ErrorType.CouldNotFindUser,message:"Could not find userID for: $username");
     }
 
     print("Successfully found user: $username");
@@ -323,20 +326,26 @@ class ExampleEndpoint extends pod.Endpoint {
   }
 
   Future<List<ListeningHistory>> getRecentlyListenedSongs(pod.Session session, String username) async {
-    final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
-    if (user.isEmpty) {
-      print("Could not find userID for: $username");
-      throw Exception("Could not find userID for: $username");
+    try {
+      final user = await Supermembers.db.find(session, where: (t) => t.username.equals(username));
+      if (user.isEmpty) {
+        final errorMessage = "Could not find userID for: $username";
+        print(errorMessage);
+        throw ResultException(message: errorMessage, errorType: ErrorType.CouldNotFindUser);
+      }
+
+      final recentlyListenedSongs = await ListeningHistory.db.find(
+        session,
+        where: (t) => t.userId.equals(user[0].id!),
+        limit: 20,
+      );
+
+      print("Successfully retrieved recently listened songs for user: $username");
+      return recentlyListenedSongs;
+    } catch (e) {
+      print("Error retrieving recently listened songs: $e");
+      throw ResultException(message: "Error retrieving recently listened songs", errorType: ErrorType.DatabaseError);
     }
-
-    final recentlyListenedSongs = await ListeningHistory.db.find(
-      session,
-      where: (t) => t.userId.equals(user[0].id!),
-      limit: 20,
-    );
-
-    print("Successfully retrieved recently listened songs for user: $username");
-    return recentlyListenedSongs;
   }
 
 

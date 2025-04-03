@@ -11,13 +11,17 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _i1;
 import 'package:serverpod/protocol.dart' as _i2;
-import 'example.dart' as _i3;
-import 'friends.dart' as _i4;
-import 'listeningHistory.dart' as _i5;
-import 'reactions.dart' as _i6;
-import 'supermembers.dart' as _i7;
-import 'package:superbuds_server/src/generated/supermembers.dart' as _i8;
-import 'package:superbuds_server/src/generated/listeningHistory.dart' as _i9;
+import 'ErrorType.dart' as _i3;
+import 'ResultException.dart' as _i4;
+import 'example.dart' as _i5;
+import 'friends.dart' as _i6;
+import 'listeningHistory.dart' as _i7;
+import 'reactions.dart' as _i8;
+import 'supermembers.dart' as _i9;
+import 'package:superbuds_server/src/generated/supermembers.dart' as _i10;
+import 'package:superbuds_server/src/generated/listeningHistory.dart' as _i11;
+export 'ErrorType.dart';
+export 'ResultException.dart';
 export 'example.dart';
 export 'friends.dart';
 export 'listeningHistory.dart';
@@ -355,47 +359,59 @@ class Protocol extends _i1.SerializationManagerServer {
     Type? t,
   ]) {
     t ??= T;
-    if (t == _i3.Example) {
-      return _i3.Example.fromJson(data) as T;
+    if (t == _i3.ErrorType) {
+      return _i3.ErrorType.fromJson(data) as T;
     }
-    if (t == _i4.Friends) {
-      return _i4.Friends.fromJson(data) as T;
+    if (t == _i4.ResultException) {
+      return _i4.ResultException.fromJson(data) as T;
     }
-    if (t == _i5.ListeningHistory) {
-      return _i5.ListeningHistory.fromJson(data) as T;
+    if (t == _i5.Example) {
+      return _i5.Example.fromJson(data) as T;
     }
-    if (t == _i6.Reaction) {
-      return _i6.Reaction.fromJson(data) as T;
+    if (t == _i6.Friends) {
+      return _i6.Friends.fromJson(data) as T;
     }
-    if (t == _i7.Supermembers) {
-      return _i7.Supermembers.fromJson(data) as T;
+    if (t == _i7.ListeningHistory) {
+      return _i7.ListeningHistory.fromJson(data) as T;
     }
-    if (t == _i1.getType<_i3.Example?>()) {
-      return (data != null ? _i3.Example.fromJson(data) : null) as T;
+    if (t == _i8.Reaction) {
+      return _i8.Reaction.fromJson(data) as T;
     }
-    if (t == _i1.getType<_i4.Friends?>()) {
-      return (data != null ? _i4.Friends.fromJson(data) : null) as T;
+    if (t == _i9.Supermembers) {
+      return _i9.Supermembers.fromJson(data) as T;
     }
-    if (t == _i1.getType<_i5.ListeningHistory?>()) {
-      return (data != null ? _i5.ListeningHistory.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i3.ErrorType?>()) {
+      return (data != null ? _i3.ErrorType.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i6.Reaction?>()) {
-      return (data != null ? _i6.Reaction.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i4.ResultException?>()) {
+      return (data != null ? _i4.ResultException.fromJson(data) : null) as T;
     }
-    if (t == _i1.getType<_i7.Supermembers?>()) {
-      return (data != null ? _i7.Supermembers.fromJson(data) : null) as T;
+    if (t == _i1.getType<_i5.Example?>()) {
+      return (data != null ? _i5.Example.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i6.Friends?>()) {
+      return (data != null ? _i6.Friends.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i7.ListeningHistory?>()) {
+      return (data != null ? _i7.ListeningHistory.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i8.Reaction?>()) {
+      return (data != null ? _i8.Reaction.fromJson(data) : null) as T;
+    }
+    if (t == _i1.getType<_i9.Supermembers?>()) {
+      return (data != null ? _i9.Supermembers.fromJson(data) : null) as T;
     }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
-    if (t == List<_i8.Supermembers>) {
+    if (t == List<_i10.Supermembers>) {
       return (data as List)
-          .map((e) => deserialize<_i8.Supermembers>(e))
+          .map((e) => deserialize<_i10.Supermembers>(e))
           .toList() as T;
     }
-    if (t == List<_i9.ListeningHistory>) {
+    if (t == List<_i11.ListeningHistory>) {
       return (data as List)
-          .map((e) => deserialize<_i9.ListeningHistory>(e))
+          .map((e) => deserialize<_i11.ListeningHistory>(e))
           .toList() as T;
     }
     try {
@@ -408,19 +424,25 @@ class Protocol extends _i1.SerializationManagerServer {
   String? getClassNameForObject(Object? data) {
     String? className = super.getClassNameForObject(data);
     if (className != null) return className;
-    if (data is _i3.Example) {
+    if (data is _i3.ErrorType) {
+      return 'ErrorType';
+    }
+    if (data is _i4.ResultException) {
+      return 'ResultException';
+    }
+    if (data is _i5.Example) {
       return 'Example';
     }
-    if (data is _i4.Friends) {
+    if (data is _i6.Friends) {
       return 'Friends';
     }
-    if (data is _i5.ListeningHistory) {
+    if (data is _i7.ListeningHistory) {
       return 'ListeningHistory';
     }
-    if (data is _i6.Reaction) {
+    if (data is _i8.Reaction) {
       return 'Reaction';
     }
-    if (data is _i7.Supermembers) {
+    if (data is _i9.Supermembers) {
       return 'Supermembers';
     }
     className = _i2.Protocol().getClassNameForObject(data);
@@ -436,20 +458,26 @@ class Protocol extends _i1.SerializationManagerServer {
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'ErrorType') {
+      return deserialize<_i3.ErrorType>(data['data']);
+    }
+    if (dataClassName == 'ResultException') {
+      return deserialize<_i4.ResultException>(data['data']);
+    }
     if (dataClassName == 'Example') {
-      return deserialize<_i3.Example>(data['data']);
+      return deserialize<_i5.Example>(data['data']);
     }
     if (dataClassName == 'Friends') {
-      return deserialize<_i4.Friends>(data['data']);
+      return deserialize<_i6.Friends>(data['data']);
     }
     if (dataClassName == 'ListeningHistory') {
-      return deserialize<_i5.ListeningHistory>(data['data']);
+      return deserialize<_i7.ListeningHistory>(data['data']);
     }
     if (dataClassName == 'Reaction') {
-      return deserialize<_i6.Reaction>(data['data']);
+      return deserialize<_i8.Reaction>(data['data']);
     }
     if (dataClassName == 'Supermembers') {
-      return deserialize<_i7.Supermembers>(data['data']);
+      return deserialize<_i9.Supermembers>(data['data']);
     }
     if (dataClassName.startsWith('serverpod.')) {
       data['className'] = dataClassName.substring(10);
@@ -467,14 +495,14 @@ class Protocol extends _i1.SerializationManagerServer {
       }
     }
     switch (t) {
-      case _i4.Friends:
-        return _i4.Friends.t;
-      case _i5.ListeningHistory:
-        return _i5.ListeningHistory.t;
-      case _i6.Reaction:
-        return _i6.Reaction.t;
-      case _i7.Supermembers:
-        return _i7.Supermembers.t;
+      case _i6.Friends:
+        return _i6.Friends.t;
+      case _i7.ListeningHistory:
+        return _i7.ListeningHistory.t;
+      case _i8.Reaction:
+        return _i8.Reaction.t;
+      case _i9.Supermembers:
+        return _i9.Supermembers.t;
     }
     return null;
   }
