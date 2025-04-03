@@ -2,14 +2,14 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:logger/logger.dart';
-import 'package:spotify_sdk/spotify_sdk.dart'; // Main SDK import
+import 'package:spotify_sdk/spotify_sdk.dart';
 import 'package:spotify_sdk/models/player_state.dart';
 import 'package:spotify_sdk/models/image_uri.dart';
 import 'package:intl/intl.dart';
 import 'package:superbuds_client/superbuds_client.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:superbuds_flutter/add_friend.dart';
-
+import 'package:superbuds_flutter/friend_list.dart';
 
 import 'main.dart';
 
@@ -119,7 +119,7 @@ class _CarouselPageState extends State<CarouselPage> {
             currentPlayerState = playerState;
           });
 
-          // Send the current track to the database (outside setState)
+          // Send the current track to the database
           client.example.addRecentlyListenedEntry(
             "username",
             currentTrack['songName'].toString(),
@@ -134,9 +134,9 @@ class _CarouselPageState extends State<CarouselPage> {
     });
   }
 
-  Widget _buildAlbumArt(String? imageUri, List<String> reactions) {
+  Widget buildAlbumArt(String? imageUri, List<String> reactions) {
   if (imageUri == null) {
-    return _buildPlaceholderArt();
+    return buildPlaceholderAlbumArt();
   }
 
   return FutureBuilder<Uint8List?>(
@@ -146,10 +146,10 @@ class _CarouselPageState extends State<CarouselPage> {
     ),
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
-        return _buildPlaceholderArt(showLoading: true);
+        return buildPlaceholderAlbumArt(showLoading: true);
       }
       if (snapshot.hasError || !snapshot.hasData) {
-        return _buildPlaceholderArt(showError: true);
+        return buildPlaceholderAlbumArt(showError: true);
       }
 
       return Stack(
@@ -159,8 +159,8 @@ class _CarouselPageState extends State<CarouselPage> {
             borderRadius: BorderRadius.circular(8),
             child: Image.memory(
               snapshot.data!,
-              width: 300,
-              height: 300,
+              width: 250,
+              height: 250,
               fit: BoxFit.cover,
             ),
           ),
@@ -199,10 +199,10 @@ Widget _buildReactionsOverlay(List<String> reactions) {
   );
 }
 
-  Widget _buildPlaceholderArt({bool showLoading = false, bool showError = false}) {
+  Widget buildPlaceholderAlbumArt({bool showLoading = false, bool showError = false}) {
     return Container(
-      width: 80,
-      height: 80,
+      width: 100,
+      height: 100,
       decoration: BoxDecoration(
         color: Colors.grey[800],
         borderRadius: BorderRadius.circular(8),
@@ -247,35 +247,6 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
     }
   }
 
-  Future<void> _fetchRecentlyListened() async {
-    try {
-      final username = widget.user.username;
-      final recentlyListenedSongsList = await client.example.getRecentlyListenedSongs((username));
-      _logger.i("username pre: $username");
-      setState(() {
-        fetchedSongs = recentlyListenedSongsList.map((item) {
-          return {
-            'title': item.songname,
-            'artist': item.artist,
-            'timestamp': item.timestamp,
-            'username': item.username,
-            'imageUri': item.imageUri,
-            'listenID' : item.id,
-          };
-        }).toList();
-        _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
-        _isLoading = false;
-      });
-    } catch (e, stacktrace) { // Capture stack trace
-      print('Error fetching recently listened songs: $e');
-      print('Stack trace: $stacktrace'); // Print stack trace
-      setState(() {
-        _isLoading = false;
-        _errorMessage = 'Failed to load songs.';
-      });
-    }
-  }
-
   String formatTimestamp(DateTime timestamp) {
     final currentTime = DateTime.now();
     final today = DateTime(currentTime.year, currentTime.month, currentTime.day);
@@ -305,7 +276,19 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
       backgroundColor: const Color(0xFF54C6EB),
       appBar: AppBar(
           title: const Text('Recently Listened Songs'),
-          backgroundColor: const Color(0xFF06D6A0)
+          backgroundColor: const Color(0xFF06D6A0),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.people),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => FriendList(user: widget.user)),
+              );
+            },
+          ),
+        ],
+
       ),
       body: Center(
         child: widget.isConnected
@@ -352,10 +335,10 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
               child: Column(
                 children: [
                   Text(
-                    song['username'] + " is listening to",
+                    song['username'] + " listened to",
                     style: const TextStyle(
                       fontSize: 18,
-                      color: Colors.white60,
+                      color: Colors.white70,
                       fontWeight: FontWeight.bold,
                     ),
                     maxLines: 2,
@@ -364,14 +347,14 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
                   Text(
                     song['title'],
                     style: const TextStyle(
-                      fontSize: 30,
+                      fontSize: 28,
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  _buildAlbumArt(song['imageUri'] != null ? song['imageUri'] as String : null, reactions),
+                  buildAlbumArt(song['imageUri'] != null ? song['imageUri'] as String : null, reactions),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -392,7 +375,8 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
                           formatTimestamp(song['timestamp'] != null ? song['timestamp'] as DateTime : DateTime.now()),
                           style: const TextStyle(
                             fontSize: 18,
-                            color: Colors.white60,
+                            color: Colors.white70,
+                            fontWeight: FontWeight.bold,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
