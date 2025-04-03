@@ -87,7 +87,7 @@ class _CarouselPageState extends State<CarouselPage> {
     super.initState();
     if (widget.isConnected) {
       songToDatabase();
-      fetchUserAndFriendsRecentOnly(); // Call the async function
+      fetchUserAndFriendsRecentOnly();
       _logger.i("Yo we returned");
     } else {
       _isLoading = false;
@@ -119,7 +119,6 @@ class _CarouselPageState extends State<CarouselPage> {
             currentPlayerState = playerState;
           });
 
-          // Send the current track to the database
           client.example.addRecentlyListenedEntry(
             "username",
             currentTrack['songName'].toString(),
@@ -237,9 +236,9 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
         _logger.i("Got data! widget.username: $username; length: ${fetchedSongs.length}, ${recentlyListenedSongsList.length}");
         _isLoading = false;
       });
-    } catch (e, stacktrace) { // Capture stack trace
+    } catch (e, stacktrace) {
       print('Error fetching recently listened songs: $e');
-      print('Stack trace: $stacktrace'); // Print stack trace
+      print('Stack trace: $stacktrace');
       setState(() {
         _isLoading = false;
         _errorMessage = 'Failed to load songs.';
@@ -295,7 +294,7 @@ Future<void> fetchUserAndFriendsRecentOnly() async {
             ? _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _errorMessage.isNotEmpty
-            ? Center(child: Text(_errorMessage)) // Display error
+            ? Center(child: Text(_errorMessage))
             : fetchedSongs.isNotEmpty
             ? CarouselSlider(
           options: CarouselOptions(
